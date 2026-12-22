@@ -20,7 +20,7 @@ export default function HeroSection() {
       >
         {heroSlides.map((slide) => (
           <SwiperSlide key={slide.id}>
-            <div className="relative min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] flex items-center">
+            <div className="relative min-h-[420px] sm:min-h-[470px] lg:min-h-[500px] flex items-center">
               <img
                 src={slide.image}
                 alt={slide.alt}
@@ -31,24 +31,24 @@ export default function HeroSection() {
                 aria-hidden="true"
               />
 
-              <div className="container-custom relative z-10 py-16 sm:py-24">
-                <div className="max-w-3xl">
+              <div className="container-custom relative z-10 py-10 sm:py-14 pb-14 sm:pb-16">
+                <div className="max-w-6xl">
                   {institutionInfo.admissionsOpen && (
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-3.5">
                       <Sparkles className="w-3.5 h-3.5 text-gold" />
                       <span>{slide.badge}</span>
                     </div>
                   )}
 
-                  <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.12] text-white">
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.12] text-white">
                     {slide.headline}
                   </h1>
 
-                  <p className="mt-5 text-base sm:text-lg text-navy-100 leading-relaxed max-w-2xl">
+                  <p className="mt-3.5 text-sm sm:text-base lg:text-lg text-navy-100 leading-relaxed max-w-2xl">
                     {slide.subtext}
                   </p>
 
-                  <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Button to="/courses" variant="gold" size="lg">
                       Explore Our Courses
                       <ArrowRight className="w-4 h-4" />
