@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://singurpharmacy.edu.in/sitemap.xml
