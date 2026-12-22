@@ -26,6 +26,8 @@ export const ROUTES = {
   NEWS_EVENTS: '/news-events',
   NOTICE_BOARD: '/notices',
   NOTICE_DETAILS: '/notices/:id',
+  BLOGS: '/blogs',
+  BLOG_DETAILS: '/blogs/:slug',
   PHOTO_GALLERY: '/photo-gallery',
   VIDEO_GALLERY: '/video-gallery',
   ALUMNI: '/alumni',

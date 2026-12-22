@@ -12,9 +12,9 @@ export default function MainLayout() {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-ink overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-surface text-ink overflow-x-clip">
       <Header />
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className="flex-1 w-full overflow-x-clip">
         <Outlet />
       </main>
       <Footer />

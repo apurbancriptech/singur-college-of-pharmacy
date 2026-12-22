@@ -9,7 +9,7 @@
     font-family: 'Inter', system-ui, sans-serif;
     color: #172B4D;
     background-color: #F8FAFC;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
   }
 

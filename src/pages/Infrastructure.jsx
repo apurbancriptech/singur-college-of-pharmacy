@@ -1,9 +1,48 @@
 import { useState } from 'react';
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
+import ModernFAQSection from '../components/common/ModernFAQSection';
 import { facilitiesData } from '../data/facilities';
 
 const cats = ['All', 'Academic', 'Research', 'Campus'];
+
+const infrastructureFaqs = [
+  {
+    id: 'inf-faq-1',
+    category: 'Laboratories',
+    question: 'What analytical and formulation instruments are available in the SIPS laboratories?',
+    answer:
+      'Our laboratories and Central Instrumentation Room house rotary tablet compression machines, dissolution test apparatus, friability testers, UV-Vis spectrophotometers, HPLC systems, FTIR, stability chambers, and laminar airflow units.',
+  },
+  {
+    id: 'inf-faq-2',
+    category: 'Library',
+    question: 'Does the library provide pharmacopoeia references and digital journal access?',
+    answer:
+      'Yes. The Central Library holds over 6,500+ reference books, latest editions of Indian Pharmacopoeia (IP) and British Pharmacopoeia (BP), print journals, and DELNET/e-journal access for students and faculty.',
+  },
+  {
+    id: 'inf-faq-3',
+    category: 'Hostel',
+    question: 'Are separate hostel facilities available for boys and girls?',
+    answer:
+      'Yes, we provide separate supervised residential hostels for boys and girls with hygienic dining, Wi-Fi connectivity, dedicated study areas, and 24/7 campus security.',
+  },
+  {
+    id: 'inf-faq-4',
+    category: 'Transport',
+    question: 'How is the Singur campus connected by college transport and public transit?',
+    answer:
+      'Located along NH-19 (Durgapur Expressway), the campus is easily accessible via Singur railway station and operates dedicated college bus routes connecting Serampore, Chinsurah, and Howrah corridors.',
+  },
+  {
+    id: 'inf-faq-5',
+    category: 'Safety',
+    question: 'What laboratory safety and campus security measures are in place?',
+    answer:
+      'All chemistry and pharmaceutics labs are equipped with fume hoods, eyewash stations, fire extinguishers, first-aid kits, and strict SOP supervision, complemented by CCTV-monitored campus entry.',
+  },
+];
 
 export default function Infrastructure() {
   const [filter, setFilter] = useState('All');
@@ -72,6 +111,14 @@ export default function Infrastructure() {
           </div>
         </div>
       </section>
+
+      <ModernFAQSection
+        faqs={infrastructureFaqs}
+        eyebrow="Campus & Facilities FAQs"
+        title="Questions About Our Laboratories & Campus Amenities"
+        subtitle="Details on analytical instrumentation, library resources, hostel accommodation, transport routes, and lab safety."
+        bgClass="bg-surface"
+      />
     </>
   );
 }

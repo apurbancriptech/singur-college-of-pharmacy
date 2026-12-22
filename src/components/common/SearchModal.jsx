@@ -5,6 +5,7 @@ import { coursesData } from '../../data/courses';
 import { noticesData } from '../../data/notices';
 import { newsData } from '../../data/news';
 import { facultyData } from '../../data/faculty';
+import { blogsData } from '../../data/blogs';
 
 const staticPages = [
   { title: 'About Institution', path: '/about', category: 'Page' },
@@ -68,6 +69,13 @@ export default function SearchModal({ isOpen, onClose }) {
         path: '/news-events',
         type: 'News',
         icon: Newspaper,
+      })),
+      ...blogsData.map((b) => ({
+        title: b.title,
+        subtitle: `${b.category} • ${b.readTime}`,
+        path: `/blogs/${b.slug}`,
+        type: 'Blog',
+        icon: FileText,
       })),
       ...facultyData.map((f) => ({
         title: f.name,

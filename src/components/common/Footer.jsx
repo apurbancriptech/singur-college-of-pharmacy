@@ -193,6 +193,7 @@ export default function Footer() {
           <ul className="space-y-2.5 text-sm text-navy-100">
             <li><Link to="/notices" className="hover:text-white transition-colors">Notice Board</Link></li>
             <li><Link to="/news-events" className="hover:text-white transition-colors">News & Events</Link></li>
+            <li><Link to="/blogs" className="hover:text-white transition-colors">Blogs &amp; Insights</Link></li>
             <li><Link to="/downloads" className="hover:text-white transition-colors">Download Centre</Link></li>
             <li><Link to="/mandatory-disclosure" className="hover:text-white transition-colors">Mandatory Disclosure</Link></li>
             <li><Link to="/committees" className="hover:text-white transition-colors">Institutional Committees</Link></li>

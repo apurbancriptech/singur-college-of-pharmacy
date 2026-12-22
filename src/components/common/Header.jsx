@@ -173,7 +173,7 @@ export default function Header() {
                   <NavLink
                     key={item.label}
                     to={item.path}
-                    className={`px-2 2xl:px-2.5 py-2 rounded-lg text-[12.5px] 2xl:text-[13px] font-semibold transition-colors whitespace-nowrap ${isActive
+                    className={`px-1.5 2xl:px-2.5 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-colors whitespace-nowrap ${isActive
                         ? 'text-emerald bg-emerald-50'
                         : 'text-ink hover:text-navy hover:bg-navy-50/70'
                       }`}
@@ -187,7 +187,7 @@ export default function Header() {
                 <div key={item.label} className="relative group">
                   <Link
                     to={item.path}
-                    className={`inline-flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-2 rounded-lg text-[12.5px] 2xl:text-[13px] font-semibold transition-colors whitespace-nowrap ${isActive
+                    className={`inline-flex items-center gap-0.5 2xl:gap-1 px-1.5 2xl:px-2.5 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-colors whitespace-nowrap ${isActive
                         ? 'text-emerald bg-emerald-50'
                         : 'text-ink hover:text-navy hover:bg-navy-50/70'
                       }`}

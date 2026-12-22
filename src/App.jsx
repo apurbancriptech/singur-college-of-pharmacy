@@ -23,6 +23,8 @@ const StudentLifePage = lazy(() => import('./pages/StudentLifePage'));
 const NewsEvents = lazy(() => import('./pages/NewsEvents'));
 const NoticeBoard = lazy(() => import('./pages/NoticeBoard'));
 const NoticeDetails = lazy(() => import('./pages/NoticeDetails'));
+const Blogs = lazy(() => import('./pages/Blogs'));
+const BlogDetails = lazy(() => import('./pages/BlogDetails'));
 const PhotoGallery = lazy(() => import('./pages/PhotoGallery'));
 const VideoGallery = lazy(() => import('./pages/VideoGallery'));
 const Alumni = lazy(() => import('./pages/Alumni'));
@@ -60,6 +62,8 @@ export default function App() {
           <Route path="/news-events" element={<NewsEvents />} />
           <Route path="/notices" element={<NoticeBoard />} />
           <Route path="/notices/:id" element={<NoticeDetails />} />
+          <Route path="/blogs" element={<Blogs />} />
+          <Route path="/blogs/:slug" element={<BlogDetails />} />
           <Route path="/photo-gallery" element={<PhotoGallery />} />
           <Route path="/video-gallery" element={<VideoGallery />} />
           <Route path="/alumni" element={<Alumni />} />

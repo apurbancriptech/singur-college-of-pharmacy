@@ -54,6 +54,53 @@ export const coursesData = [
       'Lateral Entry to B.Pharm (2nd Year)',
     ],
     feeSummary: '₹65,000 / Year (Sample Placeholder)',
+    galleryImages: [
+      {
+        src: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80',
+        alt: 'Dispensing and compounding practicals',
+        caption: 'Dispensing & Compounding Lab',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
+        alt: 'Hospital pharmacy training',
+        caption: '500-Hour Hospital Training',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80',
+        alt: 'Community pharmacy counseling',
+        caption: 'Patient Counseling & Social Pharmacy',
+      },
+    ],
+    faqs: [
+      {
+        id: 'dp-faq-1',
+        category: 'Eligibility',
+        question: 'Can I join D.Pharm with Physics, Chemistry, and Mathematics (PCM)?',
+        answer:
+          'Yes. Candidates who have passed 10+2 with Physics, Chemistry, and either Biology (PCB) or Mathematics (PCM) from a recognized board are eligible for D.Pharm.',
+      },
+      {
+        id: 'dp-faq-2',
+        category: 'Training',
+        question: 'Is the 500-hour hospital training mandatory for D.Pharm?',
+        answer:
+          'Yes, as per Pharmacy Council of India (PCI) Education Regulations, every D.Pharm student must complete 500 hours of practical training in an approved hospital or pharmacy over a minimum of 3 months.',
+      },
+      {
+        id: 'dp-faq-3',
+        category: 'Progression',
+        question: 'Can D.Pharm graduates pursue B.Pharm later?',
+        answer:
+          'Yes! D.Pharm graduates are eligible for direct Lateral Entry into the 2nd year (3rd Semester) of the B.Pharm degree program through state lateral entry counseling (JELET).',
+      },
+      {
+        id: 'dp-faq-4',
+        category: 'Registration',
+        question: 'Will I be eligible to register as a Pharmacist after D.Pharm?',
+        answer:
+          'Upon completing D.Pharm from a PCI-approved institution and fulfilling statutory exit/registration requirements, graduates can register with the State Pharmacy Council.',
+      },
+    ],
   },
   {
     id: 'b-pharm',
@@ -132,6 +179,53 @@ export const coursesData = [
       'Higher Studies: M.Pharm / MBA (Pharma Management) / MS',
     ],
     feeSummary: '₹95,000 / Year (Sample Placeholder)',
+    galleryImages: [
+      {
+        src: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80',
+        alt: 'Pharmaceutical chemistry synthesis lab',
+        caption: 'Medicinal & Organic Chemistry Lab',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=800&q=80',
+        alt: 'Industrial pharmacy formulation equipment',
+        caption: 'Formulation & Tablet Compression Lab',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
+        alt: 'WHO-GMP industrial visit',
+        caption: 'WHO-GMP Industrial Exposure',
+      },
+    ],
+    faqs: [
+      {
+        id: 'bp-faq-1',
+        category: 'Admissions',
+        question: 'Is WBJEE or JEE Main required for B.Pharm admission?',
+        answer:
+          'Admissions follow state government and affiliating university guidelines. Candidates with valid WBJEE / JEE Main ranks participate in centralized counseling, alongside institutional seats as per statutory norms.',
+      },
+      {
+        id: 'bp-faq-2',
+        category: 'Competitive Exams',
+        question: 'Does the college provide GPAT and NIPER preparation support?',
+        answer:
+          'Yes. Our faculty conducts weekend GPAT mentorship sessions, subject-wise revision workshops, and CBT-pattern mock tests for 3rd and 4th-year B.Pharm students.',
+      },
+      {
+        id: 'bp-faq-3',
+        category: 'Practical Training',
+        question: 'What industrial and analytical instrumentation exposure do B.Pharm students get?',
+        answer:
+          'Students receive hands-on training in tablet compression, dissolution testing, UV-Vis spectrophotometry, HPLC analysis, and mandatory industrial training / practice school in the final semesters.',
+      },
+      {
+        id: 'bp-faq-4',
+        category: 'Careers',
+        question: 'What career options are available after B.Pharm?',
+        answer:
+          'Graduates work in Pharmaceutical QA/QC, Production, Formulation R&D, Pharmacovigilance, Regulatory Affairs, Hospital Pharmacy, or appear for Drug Inspector exams and M.Pharm / MBA.',
+      },
+    ],
   },
   {
     id: 'm-pharm',
@@ -187,5 +281,52 @@ export const coursesData = [
       'Doctoral Research (Ph.D.) in India & Abroad',
     ],
     feeSummary: '₹1,15,000 / Year (Sample Placeholder)',
+    galleryImages: [
+      {
+        src: 'https://images.unsplash.com/photo-1581093588401-fbb62a02f120?auto=format&fit=crop&w=800&q=80',
+        alt: 'Postgraduate analytical instrumentation room',
+        caption: 'Central Instrumentation & HPLC Lab',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=80',
+        alt: 'Novel drug delivery research',
+        caption: 'NDDS & Formulation Research Lab',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80',
+        alt: 'Scientific research colloquium',
+        caption: 'Research Colloquium & Seminars',
+      },
+    ],
+    faqs: [
+      {
+        id: 'mp-faq-1',
+        category: 'Eligibility',
+        question: 'Is GPAT qualification mandatory for M.Pharm admission?',
+        answer:
+          'GPAT-qualified candidates are given preference as per university and PCI norms. Non-GPAT B.Pharm graduates meeting the minimum 55% aggregate (50% for reserved categories) may also apply for vacant/institutional seats per counseling rules.',
+      },
+      {
+        id: 'mp-faq-2',
+        category: 'Research',
+        question: 'How is the second year of M.Pharm structured?',
+        answer:
+          'Semesters III and IV are dedicated to an original research dissertation in Novel Drug Delivery Systems (NDDS), QbD formulation, or biopharmaceutics under Ph.D.-qualified faculty guides.',
+      },
+      {
+        id: 'mp-faq-3',
+        category: 'Publications',
+        question: 'Do M.Pharm students get support for journal publications and conferences?',
+        answer:
+          'Yes. Students are encouraged to present papers/posters at national symposia and publish their dissertation findings in peer-reviewed pharmacy journals.',
+      },
+      {
+        id: 'mp-faq-4',
+        category: 'Careers',
+        question: 'Can M.Pharm graduates join academic teaching or Ph.D. programs?',
+        answer:
+          'Yes. M.Pharm is the qualifying degree for Assistant Professor roles in pharmacy colleges as well as senior R&D positions and doctoral (Ph.D.) fellowships.',
+      },
+    ],
   },
 ];

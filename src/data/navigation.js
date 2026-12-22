@@ -79,6 +79,7 @@ export const mainNavigation = [
       { label: 'News & Events', path: '/news-events', desc: 'Seminars, workshops & announcements' },
     ],
   },
+  { label: 'Blogs', path: '/blogs' },
   { label: 'Contact Us', path: '/contact' },
 ];
 
