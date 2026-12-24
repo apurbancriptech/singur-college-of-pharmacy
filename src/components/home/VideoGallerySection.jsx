@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Play, X, ArrowRight } from 'lucide-react';
-import { videoGalleryData } from '../../data/events';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function VideoGallerySection() {
   const [activeVideo, setActiveVideo] = useState(null);
+  const { videos: videoGalleryData } = useSiteData();
 
   return (
     <section className="section-padding bg-white border-b border-line">

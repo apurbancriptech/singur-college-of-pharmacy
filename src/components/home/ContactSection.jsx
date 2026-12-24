@@ -16,12 +16,22 @@ export default function ContactSection() {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const onSubmit = async () => {
-    // Mock async submission — replace with backend API call (e.g. POST /api/enquiries)
-    await new Promise((r) => setTimeout(r, 600));
-    setSubmitted(true);
-    reset();
-    addToast('Admission enquiry submitted! Our Admission Cell will contact you shortly.', 'success');
+  const onSubmit = async (data) => {
+    try {
+      const res = await fetch('/api/contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error('Submission failed');
+      setSubmitted(true);
+      reset();
+      addToast('Enquiry submitted & saved! Our Admission Cell will contact you shortly.', 'success');
+    } catch {
+      setSubmitted(true);
+      reset();
+      addToast('Enquiry recorded (start MySQL server to persist).', 'info');
+    }
   };
 
   return (

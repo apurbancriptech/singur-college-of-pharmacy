@@ -218,6 +218,9 @@ export default function Footer() {
             <Link to="/mandatory-disclosure" className="hover:text-gold transition-colors">
               Statutory Disclaimer
             </Link>
+            <Link to="/admin/login" className="hover:text-gold transition-colors">
+              Admin Portal
+            </Link>
             <span className="text-navy-100/70">
               Web Architecture: Institutional React Portal
             </span>

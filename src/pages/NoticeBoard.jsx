@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
-import { noticesData } from '../data/notices';
+import { useSiteData } from '../context/DataContext';
 import { formatDate } from '../utils/helpers';
 import { useToast } from '../components/common/ToastContext';
 
@@ -57,6 +57,7 @@ export default function NoticeBoard() {
   const [calMonth, setCalMonth] = useState(11); // 0-indexed (11 = December)
   const [selectedDate, setSelectedDate] = useState(null); // 'YYYY-MM-DD' or null
 
+  const { notices: noticesData } = useSiteData();
   const { addToast } = useToast();
   const breadcrumbs = [{ label: 'Notice Board', path: '/notices' }];
 
@@ -80,7 +81,7 @@ export default function NoticeBoard() {
       if (sortBy === 'oldest') return a.date.localeCompare(b.date);
       return a.title.localeCompare(b.title);
     });
-  }, [category, search, onlyNew, fromDate, toDate, sortBy]);
+  }, [noticesData, category, search, onlyNew, fromDate, toDate, sortBy]);
 
   const activeFilterCount = [
     category !== 'All',
@@ -507,9 +508,13 @@ export default function NoticeBoard() {
                             </Link>
                             <button
                               type="button"
-                              onClick={() =>
-                                addToast(`Downloading sample PDF: ${notice.title}`, 'info')
-                              }
+                              onClick={() => {
+                                if (notice.attachmentUrl) {
+                                  window.open(notice.attachmentUrl, '_blank', 'noopener,noreferrer');
+                                } else {
+                                  addToast(`Downloading sample PDF: ${notice.title}`, 'info');
+                                }
+                              }}
                               className="inline-flex items-center gap-1 text-xs font-semibold text-emerald hover:text-navy"
                             >
                               <FileDown className="w-3.5 h-3.5" />
@@ -573,7 +578,13 @@ export default function NoticeBoard() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => addToast(`Downloading sample PDF: ${notice.title}`, 'info')}
+                          onClick={() => {
+                            if (notice.attachmentUrl) {
+                              window.open(notice.attachmentUrl, '_blank', 'noopener,noreferrer');
+                            } else {
+                              addToast(`Downloading sample PDF: ${notice.title}`, 'info');
+                            }
+                          }}
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-50 text-navy text-xs font-semibold hover:bg-emerald hover:text-white transition-colors"
                         >
                           <FileDown className="w-3.5 h-3.5" />

@@ -1,9 +1,10 @@
 import { FileCheck2, ArrowRight } from 'lucide-react';
-import { mandatoryDisclosures } from '../../data/testimonials';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function DisclosureSection() {
+  const { disclosures: mandatoryDisclosures } = useSiteData();
   return (
     <section className="section-padding bg-surface border-b border-line">
       <div className="container-custom">

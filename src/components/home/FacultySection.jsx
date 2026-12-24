@@ -1,9 +1,10 @@
 import { ArrowRight, GraduationCap } from 'lucide-react';
-import { facultyData } from '../../data/faculty';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function FacultySection() {
+  const { faculty: facultyData } = useSiteData();
   const featured = facultyData.slice(0, 4);
 
   return (

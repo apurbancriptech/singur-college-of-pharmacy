@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
-import { eventsData } from '../../data/events';
+import { useSiteData } from '../../context/DataContext';
 import { formatDate } from '../../utils/helpers';
 import SectionHeading from '../common/SectionHeading';
 
 export default function EventsSection() {
+  const { events: eventsData } = useSiteData();
   return (
     <section className="section-padding bg-white border-b border-line">
       <div className="container-custom">

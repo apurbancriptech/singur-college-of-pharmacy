@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Maximize2, ArrowRight } from 'lucide-react';
-import { photoGalleryData } from '../../data/events';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
@@ -9,6 +9,7 @@ const galleryCats = ['All', 'Campus', 'Laboratories', 'Events', 'Students', 'Spo
 export default function GallerySection() {
   const [category, setCategory] = useState('All');
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const { photos: photoGalleryData } = useSiteData();
 
   const filtered =
     category === 'All'

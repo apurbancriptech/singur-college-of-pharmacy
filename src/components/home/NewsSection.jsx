@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Calendar, ArrowRight } from 'lucide-react';
-import { newsData } from '../../data/news';
+import { useSiteData } from '../../context/DataContext';
 import { formatDate } from '../../utils/helpers';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function NewsSection() {
+  const { news: newsData } = useSiteData();
   return (
     <section className="section-padding bg-white border-b border-line">
       <div className="container-custom">

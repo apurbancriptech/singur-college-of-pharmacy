@@ -11,9 +11,11 @@ import {
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
 import Button from '../components/common/Button';
-import { placementData, alumniProfiles } from '../data/testimonials';
+import { placementData } from '../data/testimonials';
+import { useSiteData } from '../context/DataContext';
 
 export default function Placement() {
+  const { alumni: alumniProfiles } = useSiteData();
   const breadcrumbs = [{ label: 'Placement Cell', path: '/placement' }];
 
   return (
@@ -83,25 +85,7 @@ export default function Placement() {
         </div>
       </section>
 
-      <section className="section-padding bg-surface">
-        <div className="container-custom">
-          <h2 className="text-2xl font-bold text-navy mb-6">Alumni Career Stories (Sample)</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {alumniProfiles.map((al) => (
-              <div key={al.id} className="bg-white rounded-2xl border border-line p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <img src={al.image} alt={al.name} className="w-12 h-12 rounded-full object-cover" />
-                  <div>
-                    <h3 className="font-bold text-navy text-sm">{al.name}</h3>
-                    <p className="text-xs text-emerald font-semibold">{al.role}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-ink-muted leading-relaxed">{al.story}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
     </>
   );
 }

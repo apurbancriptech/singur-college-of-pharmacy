@@ -2,21 +2,18 @@ import { useState, useMemo } from 'react';
 import { GraduationCap, Mail, BookOpen, Search } from 'lucide-react';
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
-import { facultyData } from '../data/faculty';
-
-const deptFilters = [
-  'All',
-  'Pharmaceutics',
-  'Pharmaceutical Chemistry',
-  'Pharmacology',
-  'Pharmacognosy',
-  'Pharmaceutical Analysis',
-  'Pharmacy Practice',
-];
+import { useSiteData } from '../context/DataContext';
 
 export default function Faculty() {
   const [selectedDept, setSelectedDept] = useState('All');
   const [search, setSearch] = useState('');
+  const { faculty: facultyData, facultyDepartments: managedDepts } = useSiteData();
+
+  const deptFilters = useMemo(() => {
+    const base = (managedDepts || []).map((d) => d.name);
+    const dynamic = facultyData.map((f) => f.department).filter(Boolean);
+    return ['All', ...new Set([...base, ...dynamic])];
+  }, [managedDepts, facultyData]);
 
   const breadcrumbs = [{ label: 'Faculty', path: '/faculty' }];
 
@@ -31,7 +28,7 @@ export default function Faculty() {
         f.department.toLowerCase().includes(q);
       return matchDept && matchSearch;
     });
-  }, [selectedDept, search]);
+  }, [facultyData, selectedDept, search]);
 
   return (
     <>
@@ -113,7 +110,7 @@ export default function Faculty() {
                         <span>{member.specialization}</span>
                       </p>
                       <p className="text-[11px] pt-1">
-                        Exp: {member.experience} • {member.publications}
+                        Exp: {member.experience}
                       </p>
                     </div>
                   </div>

@@ -1,11 +1,11 @@
 import { Calendar, MapPin } from 'lucide-react';
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
-import { newsData } from '../data/news';
-import { eventsData } from '../data/events';
+import { useSiteData } from '../context/DataContext';
 import { formatDate } from '../utils/helpers';
 
 export default function NewsEvents() {
+  const { news: newsData, events: eventsData } = useSiteData();
   const breadcrumbs = [{ label: 'News & Events', path: '/news-events' }];
 
   return (

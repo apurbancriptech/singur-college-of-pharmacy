@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import { studentLifeItems } from '../../data/facilities';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function StudentLife() {
+  const { studentLife: studentLifeItems } = useSiteData();
   return (
     <section className="section-padding bg-surface border-b border-line">
       <div className="container-custom">

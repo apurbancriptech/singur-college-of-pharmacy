@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
-import { blogsData } from '../data/blogs';
+import { useSiteData } from '../context/DataContext';
 import { formatDate } from '../utils/helpers';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -38,6 +38,7 @@ export default function Blogs() {
   const [calYear, setCalYear] = useState(2026);
   const [calMonth, setCalMonth] = useState(11); // December 2026
 
+  const { blogs: blogsData } = useSiteData();
   const breadcrumbs = [{ label: 'Blogs', path: '/blogs' }];
   const categories = ['All', ...new Set(blogsData.map((b) => b.category))];
 
@@ -49,7 +50,7 @@ export default function Blogs() {
       map[b.publishedAt].push(b);
     });
     return map;
-  }, []);
+  }, [blogsData]);
 
   const calendarDays = useMemo(() => {
     const firstDay = new Date(calYear, calMonth, 1).getDay();

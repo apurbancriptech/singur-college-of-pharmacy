@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import { facilitiesData } from '../../data/facilities';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function InfrastructureSection() {
+  const { facilities: facilitiesData } = useSiteData();
   const featured = facilitiesData.slice(0, 6);
 
   return (

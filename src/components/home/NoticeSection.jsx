@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileDown, ArrowRight, Bell } from 'lucide-react';
-import { noticesData } from '../../data/notices';
+import { useSiteData } from '../../context/DataContext';
 import { formatDate } from '../../utils/helpers';
 import { useToast } from '../common/ToastContext';
 import SectionHeading from '../common/SectionHeading';
@@ -11,6 +11,7 @@ const categories = ['All', 'Admission', 'Examination', 'Academic', 'General'];
 
 export default function NoticeSection() {
   const [activeCat, setActiveCat] = useState('All');
+  const { notices: noticesData } = useSiteData();
   const { addToast } = useToast();
 
   const filtered =
@@ -18,8 +19,12 @@ export default function NoticeSection() {
       ? noticesData.slice(0, 5)
       : noticesData.filter((n) => n.category === activeCat).slice(0, 5);
 
-  const handleDownload = (title) => {
-    addToast(`Preparing sample PDF circular for: ${title}`, 'info');
+  const handleDownload = (notice) => {
+    if (notice.attachmentUrl) {
+      window.open(notice.attachmentUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      addToast(`Preparing sample PDF circular for: ${notice.title}`, 'info');
+    }
   };
 
   return (
@@ -96,7 +101,7 @@ export default function NoticeSection() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => handleDownload(notice.title)}
+                  onClick={() => handleDownload(notice)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-50 text-navy text-xs font-semibold hover:bg-emerald hover:text-white transition-colors"
                 >
                   <FileDown className="w-3.5 h-3.5" />

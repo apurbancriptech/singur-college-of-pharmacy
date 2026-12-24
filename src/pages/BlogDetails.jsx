@@ -14,13 +14,14 @@ import {
 import SEO from '../components/common/SEO';
 import Breadcrumb from '../components/common/Breadcrumb';
 import Button from '../components/common/Button';
-import { blogsData } from '../data/blogs';
+import { useSiteData } from '../context/DataContext';
 import { formatDate, slugify } from '../utils/helpers';
 import { useToast } from '../components/common/ToastContext';
 
 export default function BlogDetails() {
   const { slug } = useParams();
   const { addToast } = useToast();
+  const { blogs: blogsData } = useSiteData();
   const post = blogsData.find((b) => b.slug === slug) || blogsData[0];
   const related = blogsData.filter((b) => b.id !== post.id).slice(0, 3);
 
@@ -29,8 +30,13 @@ export default function BlogDetails() {
     if (post.keyTakeaways && post.keyTakeaways.length > 0) {
       items.push({ id: 'key-takeaways', title: 'Key Takeaways' });
     }
-    post.sections.forEach((sec) => {
-      items.push({ id: slugify(sec.heading), title: sec.heading });
+    (post.sections || []).forEach((sec) => {
+      if (sec.heading && sec.includeInToc !== false) {
+        items.push({
+          id: slugify(sec.heading),
+          title: sec.tocLabel?.trim() || sec.heading,
+        });
+      }
     });
     return items;
   }, [post]);

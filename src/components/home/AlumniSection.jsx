@@ -1,9 +1,10 @@
 import { ArrowRight, UserPlus } from 'lucide-react';
-import { alumniProfiles } from '../../data/testimonials';
+import { useSiteData } from '../../context/DataContext';
 import SectionHeading from '../common/SectionHeading';
 import Button from '../common/Button';
 
 export default function AlumniSection() {
+  const { alumni: alumniProfiles } = useSiteData();
   return (
     <section className="section-padding bg-surface border-b border-line">
       <div className="container-custom">

@@ -2,10 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowRight, BookOpen, Bell, Newspaper, Users, FileText } from 'lucide-react';
 import { coursesData } from '../../data/courses';
-import { noticesData } from '../../data/notices';
-import { newsData } from '../../data/news';
-import { facultyData } from '../../data/faculty';
-import { blogsData } from '../../data/blogs';
+import { useSiteData } from '../../context/DataContext';
 
 const staticPages = [
   { title: 'About Institution', path: '/about', category: 'Page' },
@@ -34,6 +31,12 @@ const staticPages = [
 export default function SearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
+  const {
+    notices: noticesData,
+    news: newsData,
+    faculty: facultyData,
+    blogs: blogsData,
+  } = useSiteData();
 
   useEffect(() => {
     if (!isOpen) return;
