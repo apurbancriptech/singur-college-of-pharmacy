@@ -56,17 +56,10 @@ export function AuthProvider({ children }) {
     if (!res.ok) {
       if (!text) {
         throw new Error(
-          'Cannot reach the backend API server. Ensure the Node.js server is running.'
+          'Cannot reach the backend API server (port 5000). Please run "npm run server" or "npm run dev".'
         );
       }
-      if (!data.message && text.trim().startsWith('<')) {
-        throw new Error(
-          `Backend API returned HTTP ${res.status} (HTML instead of JSON). Ensure the Node.js server (npm start) is running on the live server.`
-        );
-      }
-      throw new Error(
-        data.error ? `${data.message || 'Login failed'}: ${data.error}` : data.message || 'Login failed'
-      );
+      throw new Error(data.message || 'Login failed');
     }
     localStorage.setItem(TOKEN_KEY, data.token);
     setToken(data.token);
