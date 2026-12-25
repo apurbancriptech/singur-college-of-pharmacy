@@ -10,21 +10,37 @@ import { blogsData } from '../src/data/blogs.js';
 import { facultyData } from '../src/data/faculty.js';
 import { facilitiesData, studentLifeItems } from '../src/data/facilities.js';
 import { downloadsData, mandatoryDisclosures, alumniProfiles } from '../src/data/testimonials.js';
-const mysql = require('mysql2/promise');
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(__dirname, '.env') });
 
-const dbConfig = {
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'singur_pharmacy',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-};
+function resolveDbConfig() {
+  if (process.env.DATABASE_URL) {
+    const parsed = new URL(process.env.DATABASE_URL);
+    return {
+      host: parsed.hostname,
+      port: Number(parsed.port || 3306),
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: parsed.pathname.replace(/^\//, ''),
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+    };
+  }
+  return {
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'singur_pharmacy',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+  };
+}
+
+const dbConfig = resolveDbConfig();
 
 let pool;
 
@@ -36,18 +52,21 @@ export async function getPool() {
 }
 
 export async function initDatabase() {
-  // First ensure database exists
-  const rootConn = await mysql.createConnection({
-    host: dbConfig.host,
-    port: dbConfig.port,
-    user: dbConfig.user,
-    password: dbConfig.password,
-  });
-
-  await rootConn.query(
-    `CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-  );
-  await rootConn.end();
+  // Ensure database exists locally (skip gracefully on managed hosts like Hostinger)
+  try {
+    const rootConn = await mysql.createConnection({
+      host: dbConfig.host,
+      port: dbConfig.port,
+      user: dbConfig.user,
+      password: dbConfig.password,
+    });
+    await rootConn.query(
+      `CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+    await rootConn.end();
+  } catch {
+    // Managed MySQL databases are pre-created via hosting panel
+  }
 
   const db = await getPool();
 

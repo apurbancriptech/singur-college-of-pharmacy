@@ -1194,6 +1194,22 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'API endpoint not found' });
 });
 
+// Serve built React frontend & SPA fallback in production (Hostinger Node.js / VPS)
+const distDir = join(__dirname, '..', 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.use((req, res, next) => {
+    if (
+      req.method === 'GET' &&
+      !req.path.startsWith('/api') &&
+      !req.path.startsWith('/uploads')
+    ) {
+      return res.sendFile(join(distDir, 'index.html'));
+    }
+    next();
+  });
+}
+
 // Start Server
 initDatabase()
   .then(() => {
