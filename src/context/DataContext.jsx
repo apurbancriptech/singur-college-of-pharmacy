@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { apiUrl } from '../utils/api';
 import { noticesData as fallbackNotices } from '../data/notices';
 import { newsData as fallbackNews } from '../data/news';
 import {
@@ -52,7 +53,7 @@ export function DataProvider({ children }) {
 
   const refreshData = useCallback(async () => {
     try {
-      const res = await fetch('/api/public/all');
+      const res = await fetch(apiUrl('/api/public/all'));
       if (!res.ok) throw new Error('API unavailable');
       const data = await res.json();
       if (Array.isArray(data.notices)) setNotices(data.notices);

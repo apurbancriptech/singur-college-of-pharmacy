@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, Upload, FileText, X, Settings2, Check } from 'lucide-react';
 import AdminModal from './AdminModal';
 import BlogEditorFields from './BlogEditorFields';
@@ -6,6 +6,7 @@ import { formatDate } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteData } from '../../context/DataContext';
 import { useToast } from '../common/ToastContext';
+import { apiUrl } from '../../utils/api';
 
 export default function ContentManager({
   sectionKey, // 'notices' | 'news-events' | 'blogs' | 'faculty' | 'photos' | 'videos'
@@ -131,7 +132,7 @@ export default function ContentManager({
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch('/api/admin/upload', {
+      const res = await fetch(apiUrl('/api/admin/upload'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd,
