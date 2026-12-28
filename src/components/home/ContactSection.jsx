@@ -5,7 +5,6 @@ import { institutionInfo } from '../../data/institution';
 import { coursesData } from '../../data/courses';
 import { useToast } from '../common/ToastContext';
 import SectionHeading from '../common/SectionHeading';
-import { apiUrl } from '../../utils/api';
 
 export default function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
@@ -22,7 +21,7 @@ export default function ContactSection() {
   const onSubmit = async (data) => {
     setSubmitError('');
     try {
-      const res = await fetch(apiUrl('/api/contacts'), {
+      const res = await fetch('/api/contacts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

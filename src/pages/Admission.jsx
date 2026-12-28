@@ -6,7 +6,6 @@ import PageHero from '../components/common/PageHero';
 import Button from '../components/common/Button';
 import { coursesData } from '../data/courses';
 import { useToast } from '../components/common/ToastContext';
-import { apiUrl } from '../utils/api';
 
 export default function Admission() {
   const [submitted, setSubmitted] = useState(false);
@@ -25,7 +24,7 @@ export default function Admission() {
   const onSubmit = async (data) => {
     setSubmitError('');
     try {
-      const res = await fetch(apiUrl('/api/admissions'), {
+      const res = await fetch('/api/admissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

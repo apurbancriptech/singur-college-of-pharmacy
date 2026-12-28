@@ -6,7 +6,6 @@ import { formatDate } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteData } from '../../context/DataContext';
 import { useToast } from '../common/ToastContext';
-import { apiUrl } from '../../utils/api';
 
 export default function ContentManager({
   sectionKey, // 'notices' | 'news-events' | 'blogs' | 'faculty' | 'photos' | 'videos'
@@ -132,7 +131,7 @@ export default function ContentManager({
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch(apiUrl('/api/admin/upload'), {
+      const res = await fetch('/api/admin/upload', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd,

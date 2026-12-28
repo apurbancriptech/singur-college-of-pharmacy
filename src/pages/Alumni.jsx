@@ -5,7 +5,6 @@ import SEO from '../components/common/SEO';
 import PageHero from '../components/common/PageHero';
 import { useSiteData } from '../context/DataContext';
 import { useToast } from '../components/common/ToastContext';
-import { apiUrl } from '../utils/api';
 
 export default function Alumni() {
   const { alumni: alumniProfiles } = useSiteData();
@@ -35,7 +34,7 @@ export default function Alumni() {
 
   const onSubmit = async (data) => {
     try {
-      const res = await fetch(apiUrl('/api/alumni/register'), {
+      const res = await fetch('/api/alumni/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

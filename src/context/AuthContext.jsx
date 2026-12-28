@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { apiUrl } from '../utils/api';
 
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'sips_admin_token';
@@ -23,7 +22,7 @@ export function AuthProvider({ children }) {
         return;
       }
       try {
-        const res = await fetch(apiUrl('/api/auth/me'), {
+        const res = await fetch('/api/auth/me', {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error('Invalid session');
@@ -42,7 +41,7 @@ export function AuthProvider({ children }) {
   }, [token, logout]);
 
   const login = async (email, password) => {
-    const res = await fetch(apiUrl('/api/auth/login'), {
+    const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -60,11 +59,6 @@ export function AuthProvider({ children }) {
           'Cannot reach the backend API server (port 5000). Please run "npm run server" or "npm run dev".'
         );
       }
-      if (res.status === 404 && !data.message) {
-        throw new Error(
-          'Login API (/api/auth/login) returned 404. Ensure the Node.js server (server/index.js) is running on this host or configure VITE_API_URL.'
-        );
-      }
       throw new Error(data.message || 'Login failed');
     }
     localStorage.setItem(TOKEN_KEY, data.token);
@@ -80,7 +74,7 @@ export function AuthProvider({ children }) {
         ...(options.headers || {}),
         Authorization: `Bearer ${token}`,
       };
-      const res = await fetch(apiUrl(url), { ...options, headers });
+      const res = await fetch(url, { ...options, headers });
       if (res.status === 401) {
         logout();
         throw new Error('Session expired. Please log in again.');
