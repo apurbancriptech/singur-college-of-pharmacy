@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "server/index.js",
   "scripts": {
     "dev": "concurrently \"npm run server\" \"vite\"",
     "dev:vite": "vite",

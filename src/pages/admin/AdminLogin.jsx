@@ -22,7 +22,7 @@ export default function AdminLogin() {
   const navigate = useNavigate();
   const { addToast } = useToast();
 
-  const [email, setEmail] = useState('admin@singurpharmacy.edu.in');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,12 +49,6 @@ export default function AdminLogin() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemo = () => {
-    setEmail('admin@singurpharmacy.edu.in');
-    setPassword('Admin@123');
-    setError('');
   };
 
   return (
@@ -201,24 +195,6 @@ export default function AdminLogin() {
                 {!loading && <ArrowRight className="w-4 h-4" />}
               </button>
             </form>
-
-            {/* Compact Credentials Helper */}
-            <div className="p-3 rounded-xl bg-surface border border-line flex items-center justify-between gap-3 text-[11px] text-ink-muted">
-              <div className="min-w-0">
-                <p className="font-bold text-navy">Demo Admin (MySQL):</p>
-                <p className="truncate">
-                  <code className="text-emerald font-semibold">admin@singurpharmacy.edu.in</code> •{' '}
-                  <code className="text-emerald font-semibold">Admin@123</code>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={fillDemo}
-                className="px-2.5 py-1.5 rounded-lg bg-white border border-line text-navy font-semibold hover:border-emerald hover:text-emerald transition-colors shrink-0"
-              >
-                Auto-fill
-              </button>
-            </div>
 
             <div className="text-center pt-1">
               <Link
