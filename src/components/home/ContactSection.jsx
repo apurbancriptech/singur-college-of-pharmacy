@@ -8,6 +8,8 @@ import SectionHeading from '../common/SectionHeading';
 
 export default function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
+  const [enquiryId, setEnquiryId] = useState(null);
+  const [submitError, setSubmitError] = useState('');
   const { addToast } = useToast();
   const {
     register,
@@ -17,20 +19,25 @@ export default function ContactSection() {
   } = useForm();
 
   const onSubmit = async (data) => {
+    setSubmitError('');
     try {
       const res = await fetch('/api/contacts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error('Submission failed');
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(result.message || 'Failed to submit enquiry. Please try again.');
+      }
+      setEnquiryId(result.id || null);
       setSubmitted(true);
       reset();
       addToast('Enquiry submitted & saved! Our Admission Cell will contact you shortly.', 'success');
-    } catch {
-      setSubmitted(true);
-      reset();
-      addToast('Enquiry recorded (start MySQL server to persist).', 'info');
+    } catch (err) {
+      const msg = err.message || 'Unable to connect to the server. Please try again.';
+      setSubmitError(msg);
+      addToast(msg, 'error');
     }
   };
 
@@ -104,12 +111,20 @@ export default function ContactSection() {
               <div className="p-6 rounded-xl bg-emerald-50 border border-emerald/30 text-center space-y-3">
                 <CheckCircle2 className="w-10 h-10 text-emerald mx-auto" />
                 <h4 className="text-lg font-bold text-navy">Enquiry Received!</h4>
+                {enquiryId && (
+                  <p className="inline-block px-3 py-1 rounded-full bg-white border border-emerald/30 text-xs font-bold text-emerald">
+                    Enquiry Reference #{enquiryId}
+                  </p>
+                )}
                 <p className="text-sm text-ink-muted">
                   Thank you for contacting {institutionInfo.name}. Our Admission Counselor will reach out within 1 working day.
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSubmitted(false)}
+                  onClick={() => {
+                    setSubmitted(false);
+                    setEnquiryId(null);
+                  }}
                   className="text-xs font-bold text-emerald underline"
                 >
                   Submit Another Enquiry
@@ -117,6 +132,11 @@ export default function ContactSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+                {submitError && (
+                  <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {submitError}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-navy mb-1.5">

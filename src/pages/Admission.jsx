@@ -9,6 +9,8 @@ import { useToast } from '../components/common/ToastContext';
 
 export default function Admission() {
   const [submitted, setSubmitted] = useState(false);
+  const [applicationId, setApplicationId] = useState(null);
+  const [submitError, setSubmitError] = useState('');
   const { addToast } = useToast();
   const {
     register,
@@ -20,24 +22,25 @@ export default function Admission() {
   const breadcrumbs = [{ label: 'Admissions', path: '/admission' }];
 
   const onSubmit = async (data) => {
+    setSubmitError('');
     try {
       const res = await fetch('/api/admissions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
+      const result = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Submission failed');
+        throw new Error(result.message || 'Submission failed. Please check your details and try again.');
       }
+      setApplicationId(result.id || null);
       setSubmitted(true);
       reset();
       addToast('Application submitted & saved to Admission Cell!', 'success');
-    } catch {
-      // Graceful fallback if API server is not running
-      setSubmitted(true);
-      reset();
-      addToast('Application enquiry recorded (start MySQL server to persist).', 'info');
+    } catch (err) {
+      const msg = err.message || 'Unable to connect to the server. Please try again.';
+      setSubmitError(msg);
+      addToast(msg, 'error');
     }
   };
 
@@ -132,19 +135,27 @@ export default function Admission() {
           <div className="lg:col-span-6 bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-card">
             <h2 className="text-xl font-bold text-navy mb-1">Online Admission Application Form</h2>
             <p className="text-xs text-ink-muted mb-6">
-              Mock frontend submission — connect to your backend API endpoint for live processing.
+              Complete all required fields (*) below. Your application is submitted directly to the SIPS Admission Cell.
             </p>
 
             {submitted ? (
               <div className="p-8 rounded-xl bg-white border border-emerald/30 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald mx-auto" />
-                <h3 className="text-lg font-bold text-navy">Application Enquiry Submitted!</h3>
+                <h3 className="text-lg font-bold text-navy">Application Submitted Successfully!</h3>
+                {applicationId && (
+                  <p className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald/30 text-xs font-bold text-emerald">
+                    Application Reference #{applicationId}
+                  </p>
+                )}
                 <p className="text-sm text-ink-muted">
                   Our Admission Cell will contact you with counseling dates and document verification details.
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSubmitted(false)}
+                  onClick={() => {
+                    setSubmitted(false);
+                    setApplicationId(null);
+                  }}
                   className="text-xs font-bold text-emerald underline"
                 >
                   Submit Another Application
@@ -152,6 +163,11 @@ export default function Admission() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+                {submitError && (
+                  <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {submitError}
+                  </div>
+                )}
                 {/* 1. Personal Details */}
                 <div className="space-y-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-emerald border-b border-line pb-2">

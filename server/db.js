@@ -294,6 +294,35 @@ export async function initDatabase() {
     )
   `);
 
+  // Ensure newer admissions columns exist on pre-existing tables
+  const [admCols] = await db.query('SHOW COLUMNS FROM admissions');
+  const admColNames = new Set(admCols.map((c) => c.Field));
+  const admMigrations = [
+    ['dob', 'DATE NULL'],
+    ['gender', "VARCHAR(30) DEFAULT ''"],
+    ['category', "VARCHAR(40) DEFAULT ''"],
+    ['father_name', "VARCHAR(160) DEFAULT ''"],
+    ['mother_name', "VARCHAR(160) DEFAULT ''"],
+    ['guardian_phone', "VARCHAR(40) DEFAULT ''"],
+    ['pin_code', "VARCHAR(20) DEFAULT ''"],
+    ['address', 'TEXT'],
+    ['state', "VARCHAR(120) DEFAULT 'West Bengal'"],
+    ['admission_mode', "VARCHAR(120) DEFAULT ''"],
+    ['tenth_percentage', "VARCHAR(30) DEFAULT ''"],
+    ['board', "VARCHAR(80) DEFAULT ''"],
+    ['stream', "VARCHAR(40) DEFAULT ''"],
+    ['passing_year', "VARCHAR(20) DEFAULT ''"],
+    ['entrance_rank', "VARCHAR(120) DEFAULT ''"],
+    ['hostel_required', "VARCHAR(60) DEFAULT 'No'"],
+    ['transport_required', "VARCHAR(20) DEFAULT 'No'"],
+    ['remarks', 'TEXT'],
+  ];
+  for (const [colName, colDef] of admMigrations) {
+    if (!admColNames.has(colName)) {
+      await db.query(`ALTER TABLE admissions ADD COLUMN ${colName} ${colDef}`);
+    }
+  }
+
   await db.query(`
     CREATE TABLE IF NOT EXISTS contacts (
       id INT AUTO_INCREMENT PRIMARY KEY,

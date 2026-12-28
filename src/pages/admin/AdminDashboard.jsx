@@ -75,23 +75,31 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   const loadSubmissions = useCallback(async () => {
-    try {
-      const [admRes, conRes, alRes] = await Promise.all([
-        authFetch('/api/admin/admissions'),
-        authFetch('/api/admin/contacts'),
-        authFetch('/api/admin/alumni'),
-      ]);
-      setAdmissions(admRes.admissions || []);
-      setContacts(conRes.contacts || []);
-      setAdminAlumni(alRes.alumni || []);
-    } catch {
-      // Handled when DB offline
+    const results = await Promise.allSettled([
+      authFetch('/api/admin/admissions'),
+      authFetch('/api/admin/contacts'),
+      authFetch('/api/admin/alumni'),
+    ]);
+    if (results[0].status === 'fulfilled') {
+      setAdmissions(results[0].value.admissions || []);
+    }
+    if (results[1].status === 'fulfilled') {
+      setContacts(results[1].value.contacts || []);
+    }
+    if (results[2].status === 'fulfilled') {
+      setAdminAlumni(results[2].value.alumni || []);
     }
   }, [authFetch]);
 
   useEffect(() => {
     loadSubmissions();
   }, [loadSubmissions]);
+
+  useEffect(() => {
+    if (activeTab === 'admissions' || activeTab === 'contacts' || activeTab === 'alumni') {
+      loadSubmissions();
+    }
+  }, [activeTab, loadSubmissions]);
 
   const handleManualSync = async () => {
     setSyncing(true);
@@ -472,6 +480,7 @@ export default function AdminDashboard() {
                 items={admissions}
                 onStatusChange={(id, status) => handleSubmissionStatus('admissions', id, status)}
                 onDelete={(id) => handleSubmissionDelete('admissions', id)}
+                onRefresh={loadSubmissions}
               />
             )}
 
@@ -481,6 +490,7 @@ export default function AdminDashboard() {
                 items={contacts}
                 onStatusChange={(id, status) => handleSubmissionStatus('contacts', id, status)}
                 onDelete={(id) => handleSubmissionDelete('contacts', id)}
+                onRefresh={loadSubmissions}
               />
             )}
           </main>

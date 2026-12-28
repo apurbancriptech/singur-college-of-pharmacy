@@ -327,8 +327,12 @@ app.get('/api/public/all', async (_req, res) => {
 app.post('/api/admissions', async (req, res) => {
   try {
     const d = req.body || {};
-    if (!d.fullName || !d.email || !d.phone || !d.program) {
-      return res.status(400).json({ message: 'Missing required admission fields' });
+    const fullName = String(d.fullName || '').trim();
+    const email = String(d.email || '').trim();
+    const phone = String(d.phone || '').trim();
+    const program = String(d.program || '').trim();
+    if (!fullName || !email || !phone || !program) {
+      return res.status(400).json({ message: 'Full name, email, phone, and program are required.' });
     }
     const db = await getPool();
     const [result] = await db.query(
@@ -338,20 +342,20 @@ app.post('/api/admissions', async (req, res) => {
         percentage, passing_year, entrance_rank, hostel_required, transport_required, remarks
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        d.fullName,
+        fullName,
         d.dob || null,
         d.gender || '',
         d.category || '',
         d.fatherName || '',
         d.motherName || '',
-        d.email,
-        d.phone,
+        email,
+        phone,
         d.guardianPhone || '',
         d.pinCode || '',
         d.address || '',
         d.city || '',
         d.state || 'West Bengal',
-        d.program,
+        program,
         d.admissionMode || '',
         d.tenthPercentage || '',
         d.board || '',
@@ -373,13 +377,17 @@ app.post('/api/admissions', async (req, res) => {
 app.post('/api/contacts', async (req, res) => {
   try {
     const d = req.body || {};
-    if (!d.name || !d.email || !d.phone || !d.message) {
-      return res.status(400).json({ message: 'Missing required contact fields' });
+    const name = String(d.name || '').trim();
+    const email = String(d.email || '').trim();
+    const phone = String(d.phone || '').trim();
+    const message = String(d.message || '').trim();
+    if (!name || !email || !phone || !message) {
+      return res.status(400).json({ message: 'Name, email, phone, and message are required.' });
     }
     const db = await getPool();
     const [result] = await db.query(
       'INSERT INTO contacts (name, email, phone, course, message) VALUES (?, ?, ?, ?, ?)',
-      [d.name, d.email, d.phone, d.course || 'General Enquiry', d.message]
+      [name, email, phone, d.course || 'General Enquiry', message]
     );
     res.status(201).json({ id: result.insertId, message: 'Contact enquiry saved' });
   } catch (err) {
@@ -1139,9 +1147,13 @@ app.get('/api/admin/admissions', requireAuth, async (_req, res) => {
 app.patch('/api/admin/admissions/:id/status', requireAuth, async (req, res) => {
   try {
     const { status } = req.body;
+    const allowed = ['Pending', 'Reviewed', 'Approved', 'Rejected'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid admission status' });
+    }
     const db = await getPool();
     await db.query('UPDATE admissions SET status=? WHERE id=?', [status, req.params.id]);
-    res.json({ ok: true });
+    res.json({ ok: true, status });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -1171,9 +1183,13 @@ app.get('/api/admin/contacts', requireAuth, async (_req, res) => {
 app.patch('/api/admin/contacts/:id/status', requireAuth, async (req, res) => {
   try {
     const { status } = req.body;
+    const allowed = ['New', 'In Progress', 'Resolved'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid contact status' });
+    }
     const db = await getPool();
     await db.query('UPDATE contacts SET status=? WHERE id=?', [status, req.params.id]);
-    res.json({ ok: true });
+    res.json({ ok: true, status });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

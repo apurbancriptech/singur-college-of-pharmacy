@@ -1,5 +1,16 @@
 import { useState, useMemo } from 'react';
-import { Search, Trash2, Eye, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import {
+  Search,
+  Trash2,
+  Eye,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  RefreshCw,
+  Download,
+  Mail,
+  Phone,
+} from 'lucide-react';
 import AdminModal from './AdminModal';
 import { formatDate } from '../../utils/helpers';
 
@@ -18,31 +29,157 @@ export default function SubmissionsManager({
   items = [],
   onStatusChange,
   onDelete,
+  onRefresh,
 }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [selected, setSelected] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const statuses =
     type === 'admissions'
       ? ['All', 'Pending', 'Reviewed', 'Approved', 'Rejected']
       : ['All', 'New', 'In Progress', 'Resolved'];
 
+  const statusCounts = useMemo(() => {
+    const counts = { All: items.length };
+    items.forEach((item) => {
+      counts[item.status] = (counts[item.status] || 0) + 1;
+    });
+    return counts;
+  }, [items]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
       const matchStatus = statusFilter === 'All' || item.status === statusFilter;
-      const name = (item.full_name || item.name || '').toLowerCase();
-      const email = (item.email || '').toLowerCase();
-      const phone = (item.phone || '').toLowerCase();
-      const matchQ = !q || name.includes(q) || email.includes(q) || phone.includes(q);
+      const hay = [
+        item.id,
+        item.full_name,
+        item.name,
+        item.email,
+        item.phone,
+        item.program,
+        item.city,
+        item.course,
+        item.message,
+        item.father_name,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      const matchQ = !q || hay.includes(q);
       return matchStatus && matchQ;
     });
   }, [items, search, statusFilter]);
 
+  const handleRefreshClick = async () => {
+    if (!onRefresh) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (filtered.length === 0) return;
+    const headers =
+      type === 'admissions'
+        ? [
+            'ID',
+            'Full Name',
+            'Program',
+            'Admission Mode',
+            'DOB',
+            'Gender',
+            'Category',
+            'Father Name',
+            'Mother Name',
+            'Email',
+            'Phone',
+            'Guardian Phone',
+            '10th %',
+            'Board',
+            'Stream',
+            '10+2 %',
+            'Passing Year',
+            'Entrance Rank',
+            'Hostel',
+            'Transport',
+            'Address',
+            'City',
+            'State',
+            'PIN Code',
+            'Remarks',
+            'Status',
+            'Submitted At',
+          ]
+        : ['ID', 'Name', 'Email', 'Phone', 'Course', 'Message', 'Status', 'Submitted At'];
+
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = filtered.map((item) =>
+      type === 'admissions'
+        ? [
+            item.id,
+            item.full_name,
+            item.program,
+            item.admission_mode,
+            item.dob ? String(item.dob).slice(0, 10) : '',
+            item.gender,
+            item.category,
+            item.father_name,
+            item.mother_name,
+            item.email,
+            item.phone,
+            item.guardian_phone,
+            item.tenth_percentage,
+            item.board,
+            item.stream,
+            item.percentage,
+            item.passing_year,
+            item.entrance_rank,
+            item.hostel_required,
+            item.transport_required,
+            item.address,
+            item.city,
+            item.state,
+            item.pin_code,
+            item.remarks,
+            item.status,
+            item.created_at,
+          ]
+        : [
+            item.id,
+            item.name,
+            item.email,
+            item.phone,
+            item.course,
+            item.message,
+            item.status,
+            item.created_at,
+          ]
+    );
+
+    const csv = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sips-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleModalStatusChange = async (id, newStatus) => {
+    await onStatusChange(id, newStatus);
+    setSelected((prev) => (prev && prev.id === id ? { ...prev, status: newStatus } : prev));
+  };
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {statuses.map((st) => (
             <button
@@ -55,20 +192,44 @@ export default function SubmissionsManager({
                   : 'bg-white text-ink-muted border border-line hover:text-navy'
               }`}
             >
-              {st}
+              {st} ({statusCounts[st] || 0})
             </button>
           ))}
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, email, or phone..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-line bg-white text-sm focus:outline-none focus:border-emerald"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, email, phone, program..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-line bg-white text-sm focus:outline-none focus:border-emerald"
+            />
+          </div>
+
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={handleRefreshClick}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-line bg-white text-xs font-semibold text-navy hover:bg-surface disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filtered.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald text-white text-xs font-semibold hover:bg-emerald-dark disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
         </div>
       </div>
 
@@ -229,15 +390,50 @@ export default function SubmissionsManager({
             )}
 
             <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-ink-muted">
-                {selected.status === 'Approved' || selected.status === 'Resolved' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald" />
-                ) : selected.status === 'Rejected' ? (
-                  <XCircle className="w-4 h-4 text-red-600" />
-                ) : (
-                  <Clock className="w-4 h-4 text-gold-dark" />
+              <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                <div className="flex items-center gap-1.5">
+                  {selected.status === 'Approved' || selected.status === 'Resolved' ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald" />
+                  ) : selected.status === 'Rejected' ? (
+                    <XCircle className="w-4 h-4 text-red-600" />
+                  ) : (
+                    <Clock className="w-4 h-4 text-gold-dark" />
+                  )}
+                  <span>Status:</span>
+                </div>
+                <select
+                  value={selected.status}
+                  onChange={(e) => handleModalStatusChange(selected.id, e.target.value)}
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full border focus:outline-none ${
+                    statusBadge[selected.status] || statusBadge.Pending
+                  }`}
+                >
+                  {statuses
+                    .filter((s) => s !== 'All')
+                    .map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                </select>
+                {selected.email && (
+                  <a
+                    href={`mailto:${selected.email}`}
+                    className="inline-flex items-center gap-1 text-navy hover:text-emerald font-semibold"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Email
+                  </a>
                 )}
-                <span>Current Status: {selected.status}</span>
+                {selected.phone && (
+                  <a
+                    href={`tel:${selected.phone}`}
+                    className="inline-flex items-center gap-1 text-navy hover:text-emerald font-semibold"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    Call
+                  </a>
+                )}
               </div>
               <button
                 type="button"
