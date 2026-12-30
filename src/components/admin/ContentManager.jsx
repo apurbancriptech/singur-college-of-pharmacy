@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Plus, Pencil, Trash2, Search, Upload, FileText, X, Settings2, Check } from 'lucide-react';
 import AdminModal from './AdminModal';
 import BlogEditorFields from './BlogEditorFields';
+import NoticesNewsManagerView from './NoticesNewsManagerView';
+import MediaAcademicManagerView from './MediaAcademicManagerView';
+import ResourcesCampusManagerView from './ResourcesCampusManagerView';
+import AlumniManagerView from './AlumniManagerView';
 import { formatDate } from '../../utils/helpers';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteData } from '../../context/DataContext';
@@ -407,7 +411,44 @@ export default function ContentManager({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {sectionKey === 'notices' || sectionKey === 'news-events' ? (
+        <NoticesNewsManagerView
+          sectionKey={sectionKey}
+          items={items}
+          onAdd={openCreate}
+          onEdit={openEdit}
+          onDelete={onDelete}
+        />
+      ) : ['blogs', 'faculty', 'photos', 'videos'].includes(sectionKey) ? (
+        <MediaAcademicManagerView
+          sectionKey={sectionKey}
+          items={items}
+          facultyDepartments={facultyDepartments}
+          onManageDepartments={() => setDeptModalOpen(true)}
+          onAdd={openCreate}
+          onEdit={openEdit}
+          onDelete={onDelete}
+        />
+      ) : ['downloads', 'disclosures', 'facilities', 'student-life'].includes(sectionKey) ? (
+        <ResourcesCampusManagerView
+          sectionKey={sectionKey}
+          items={items}
+          facilityCategories={facilityCategories}
+          onManageCategories={() => setCatModalOpen(true)}
+          onAdd={openCreate}
+          onEdit={openEdit}
+          onDelete={onDelete}
+        />
+      ) : sectionKey === 'alumni' ? (
+        <AlumniManagerView
+          items={items}
+          onAdd={openCreate}
+          onEdit={openEdit}
+          onDelete={onDelete}
+        />
+      ) : (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -567,6 +608,8 @@ export default function ContentManager({
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* Dynamic Create / Edit Modal */}
       <AdminModal

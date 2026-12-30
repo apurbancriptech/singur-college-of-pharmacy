@@ -302,6 +302,50 @@ app.get('/api/public/all', async (_req, res) => {
     const facultyDepartments = deptRows.map((d) => ({ id: d.id, name: d.name }));
     const facilityCategories = facCatRows.map((c) => ({ id: c.id, name: c.name }));
 
+    const [seoPageRows] = await db.query('SELECT * FROM seo_pages ORDER BY page_path ASC');
+    const [seoSchemaRows] = await db.query(
+      'SELECT * FROM seo_schemas WHERE is_active = 1 ORDER BY created_at ASC'
+    );
+    const [[seoSettingRow]] = await db.query('SELECT * FROM seo_settings WHERE id = 1');
+
+    const seo = {
+      pages: seoPageRows.map((p) => ({
+        id: p.id,
+        pagePath: p.page_path,
+        pageName: p.page_name,
+        metaTitle: p.meta_title || '',
+        metaDescription: p.meta_description || '',
+        metaKeywords: p.meta_keywords || '',
+        ogImage: p.og_image || '',
+        robotsDirective: p.robots_directive || 'index, follow',
+        canonicalUrl: p.canonical_url || '',
+      })),
+      schemas: seoSchemaRows.map((s) => ({
+        id: s.id,
+        name: s.name,
+        schemaType: s.schema_type,
+        scope: s.scope,
+        pagePath: s.page_path || '',
+        jsonLd: s.json_ld,
+        isActive: Boolean(s.is_active),
+      })),
+      settings: seoSettingRow
+        ? {
+            gaId: seoSettingRow.ga_id || '',
+            gtmId: seoSettingRow.gtm_id || '',
+            metaPixelId: seoSettingRow.meta_pixel_id || '',
+            customHeadCode: seoSettingRow.custom_head_code || '',
+            customBodyCode: seoSettingRow.custom_body_code || '',
+          }
+        : {
+            gaId: '',
+            gtmId: '',
+            metaPixelId: '',
+            customHeadCode: '',
+            customBodyCode: '',
+          },
+    };
+
     res.json({
       notices,
       news,
@@ -317,6 +361,7 @@ app.get('/api/public/all', async (_req, res) => {
       facilityCategories,
       studentLife,
       alumni,
+      seo,
     });
   } catch (err) {
     res.status(500).json({ message: 'Failed to load public content', error: err.message });
@@ -339,8 +384,9 @@ app.post('/api/admissions', async (req, res) => {
       `INSERT INTO admissions (
         full_name, dob, gender, category, father_name, mother_name, email, phone, guardian_phone,
         pin_code, address, city, state, program, admission_mode, tenth_percentage, board, stream,
-        percentage, passing_year, entrance_rank, hostel_required, transport_required, remarks
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        percentage, passing_year, entrance_rank, hostel_required, transport_required, remarks,
+        declaration_accepted
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         fullName,
         d.dob || null,
@@ -366,6 +412,7 @@ app.post('/api/admissions', async (req, res) => {
         d.hostelRequired || 'No',
         d.transportRequired || 'No',
         d.remarks || '',
+        d.declaration === false ? 0 : 1,
       ]
     );
     res.status(201).json({ id: result.insertId, message: 'Admission application saved' });
@@ -1205,9 +1252,342 @@ app.delete('/api/admin/contacts/:id', requireAuth, async (req, res) => {
   }
 });
 
+// ==================== SEO MANAGER API ====================
+app.get('/api/admin/seo', requireAuth, async (_req, res) => {
+  try {
+    const db = await getPool();
+    const [pageRows] = await db.query('SELECT * FROM seo_pages ORDER BY page_path ASC');
+    const [schemaRows] = await db.query('SELECT * FROM seo_schemas ORDER BY created_at DESC');
+    const [[settingRow]] = await db.query('SELECT * FROM seo_settings WHERE id = 1');
+
+    res.json({
+      pages: pageRows.map((p) => ({
+        id: p.id,
+        pagePath: p.page_path,
+        pageName: p.page_name,
+        metaTitle: p.meta_title || '',
+        metaDescription: p.meta_description || '',
+        metaKeywords: p.meta_keywords || '',
+        ogImage: p.og_image || '',
+        robotsDirective: p.robots_directive || 'index, follow',
+        canonicalUrl: p.canonical_url || '',
+        updatedAt: p.updated_at,
+      })),
+      schemas: schemaRows.map((s) => ({
+        id: s.id,
+        name: s.name,
+        schemaType: s.schema_type,
+        scope: s.scope,
+        pagePath: s.page_path || '',
+        jsonLd: s.json_ld,
+        isActive: Boolean(s.is_active),
+        createdAt: s.created_at,
+      })),
+      settings: settingRow
+        ? {
+            gaId: settingRow.ga_id || '',
+            gtmId: settingRow.gtm_id || '',
+            metaPixelId: settingRow.meta_pixel_id || '',
+            customHeadCode: settingRow.custom_head_code || '',
+            customBodyCode: settingRow.custom_body_code || '',
+            robotsTxt: settingRow.robots_txt || '',
+            sitemapXml: settingRow.sitemap_xml || '',
+            llmsTxt: settingRow.llms_txt || '',
+            updatedAt: settingRow.updated_at,
+          }
+        : {},
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.post('/api/admin/seo/pages', requireAuth, async (req, res) => {
+  try {
+    const d = req.body || {};
+    const pagePath = String(d.pagePath || '').trim();
+    const pageName = String(d.pageName || '').trim();
+    if (!pagePath || !pageName) {
+      return res.status(400).json({ message: 'Page path and page name are required' });
+    }
+    const id = d.id || `seo-${Date.now()}`;
+    const db = await getPool();
+    await db.query(
+      `INSERT INTO seo_pages (id, page_path, page_name, meta_title, meta_description, meta_keywords, og_image, robots_directive, canonical_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE page_name=VALUES(page_name), meta_title=VALUES(meta_title), meta_description=VALUES(meta_description), meta_keywords=VALUES(meta_keywords), og_image=VALUES(og_image), robots_directive=VALUES(robots_directive), canonical_url=VALUES(canonical_url)`,
+      [
+        id,
+        pagePath.startsWith('/') ? pagePath : `/${pagePath}`,
+        pageName,
+        d.metaTitle || '',
+        d.metaDescription || '',
+        d.metaKeywords || '',
+        d.ogImage || '',
+        d.robotsDirective || 'index, follow',
+        d.canonicalUrl || '',
+      ]
+    );
+    res.status(201).json({ id, ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.put('/api/admin/seo/pages/:id', requireAuth, async (req, res) => {
+  try {
+    const d = req.body || {};
+    const pagePath = String(d.pagePath || '').trim();
+    const pageName = String(d.pageName || '').trim();
+    if (!pagePath || !pageName) {
+      return res.status(400).json({ message: 'Page path and page name are required' });
+    }
+    const db = await getPool();
+    await db.query(
+      `UPDATE seo_pages SET page_path=?, page_name=?, meta_title=?, meta_description=?, meta_keywords=?, og_image=?, robots_directive=?, canonical_url=? WHERE id=?`,
+      [
+        pagePath.startsWith('/') ? pagePath : `/${pagePath}`,
+        pageName,
+        d.metaTitle || '',
+        d.metaDescription || '',
+        d.metaKeywords || '',
+        d.ogImage || '',
+        d.robotsDirective || 'index, follow',
+        d.canonicalUrl || '',
+        req.params.id,
+      ]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.delete('/api/admin/seo/pages/:id', requireAuth, async (req, res) => {
+  try {
+    const db = await getPool();
+    await db.query('DELETE FROM seo_pages WHERE id=?', [req.params.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.post('/api/admin/seo/schemas', requireAuth, async (req, res) => {
+  try {
+    const d = req.body || {};
+    if (!d.name || !d.jsonLd) {
+      return res.status(400).json({ message: 'Schema name and JSON-LD are required' });
+    }
+    try {
+      JSON.parse(d.jsonLd);
+    } catch {
+      return res.status(400).json({ message: 'Invalid JSON-LD syntax. Please fix JSON formatting.' });
+    }
+    const id = `schema-${Date.now()}`;
+    const db = await getPool();
+    await db.query(
+      'INSERT INTO seo_schemas (id, name, schema_type, scope, page_path, json_ld, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [
+        id,
+        d.name,
+        d.schemaType || 'Custom',
+        d.scope === 'page' ? 'page' : 'global',
+        d.scope === 'page' ? d.pagePath || '/' : '',
+        d.jsonLd,
+        d.isActive === false ? 0 : 1,
+      ]
+    );
+    res.status(201).json({ id, ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.put('/api/admin/seo/schemas/:id', requireAuth, async (req, res) => {
+  try {
+    const d = req.body || {};
+    if (!d.name || !d.jsonLd) {
+      return res.status(400).json({ message: 'Schema name and JSON-LD are required' });
+    }
+    try {
+      JSON.parse(d.jsonLd);
+    } catch {
+      return res.status(400).json({ message: 'Invalid JSON-LD syntax. Please fix JSON formatting.' });
+    }
+    const db = await getPool();
+    await db.query(
+      'UPDATE seo_schemas SET name=?, schema_type=?, scope=?, page_path=?, json_ld=?, is_active=? WHERE id=?',
+      [
+        d.name,
+        d.schemaType || 'Custom',
+        d.scope === 'page' ? 'page' : 'global',
+        d.scope === 'page' ? d.pagePath || '/' : '',
+        d.jsonLd,
+        d.isActive === false ? 0 : 1,
+        req.params.id,
+      ]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.delete('/api/admin/seo/schemas/:id', requireAuth, async (req, res) => {
+  try {
+    const db = await getPool();
+    await db.query('DELETE FROM seo_schemas WHERE id=?', [req.params.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.put('/api/admin/seo/settings', requireAuth, async (req, res) => {
+  try {
+    const d = req.body || {};
+    const db = await getPool();
+    const [[existing]] = await db.query('SELECT * FROM seo_settings WHERE id = 1');
+    const merged = {
+      gaId: d.gaId !== undefined ? d.gaId : existing?.ga_id || '',
+      gtmId: d.gtmId !== undefined ? d.gtmId : existing?.gtm_id || '',
+      metaPixelId: d.metaPixelId !== undefined ? d.metaPixelId : existing?.meta_pixel_id || '',
+      customHeadCode:
+        d.customHeadCode !== undefined ? d.customHeadCode : existing?.custom_head_code || '',
+      customBodyCode:
+        d.customBodyCode !== undefined ? d.customBodyCode : existing?.custom_body_code || '',
+      robotsTxt: d.robotsTxt !== undefined ? d.robotsTxt : existing?.robots_txt || '',
+      sitemapXml: d.sitemapXml !== undefined ? d.sitemapXml : existing?.sitemap_xml || '',
+      llmsTxt: d.llmsTxt !== undefined ? d.llmsTxt : existing?.llms_txt || '',
+    };
+
+    await db.query(
+      `INSERT INTO seo_settings (id, ga_id, gtm_id, meta_pixel_id, custom_head_code, custom_body_code, robots_txt, sitemap_xml, llms_txt)
+       VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE ga_id=VALUES(ga_id), gtm_id=VALUES(gtm_id), meta_pixel_id=VALUES(meta_pixel_id), custom_head_code=VALUES(custom_head_code), custom_body_code=VALUES(custom_body_code), robots_txt=VALUES(robots_txt), sitemap_xml=VALUES(sitemap_xml), llms_txt=VALUES(llms_txt)`,
+      [
+        merged.gaId,
+        merged.gtmId,
+        merged.metaPixelId,
+        merged.customHeadCode,
+        merged.customBodyCode,
+        merged.robotsTxt,
+        merged.sitemapXml,
+        merged.llmsTxt,
+      ]
+    );
+
+    // Sync technical SEO files to public/ (for Vite dev) and dist/ (if built)
+    const publicDir = join(__dirname, '..', 'public');
+    const distOutDir = join(__dirname, '..', 'dist');
+    const filesToSync = [
+      ['robots.txt', merged.robotsTxt],
+      ['sitemap.xml', merged.sitemapXml],
+      ['llms.txt', merged.llmsTxt],
+    ];
+    for (const dir of [publicDir, distOutDir]) {
+      if (fs.existsSync(dir)) {
+        for (const [fname, content] of filesToSync) {
+          fs.writeFileSync(join(dir, fname), content || '', 'utf8');
+        }
+      }
+    }
+
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.post('/api/admin/seo/generate-sitemap', requireAuth, async (req, res) => {
+  try {
+    const baseUrl = String(req.body?.baseUrl || 'https://singurpharmacy.edu.in').replace(/\/+$/, '');
+    const db = await getPool();
+    const [pages] = await db.query(
+      "SELECT page_path FROM seo_pages WHERE robots_directive NOT LIKE '%noindex%' ORDER BY page_path ASC"
+    );
+    const [blogs] = await db.query('SELECT slug, published_at FROM blogs ORDER BY published_at DESC');
+    const [notices] = await db.query('SELECT id, date FROM notices ORDER BY date DESC');
+
+    const urls = new Map();
+    for (const p of pages) {
+      urls.set(p.page_path, { priority: p.page_path === '/' ? '1.0' : '0.8', changefreq: 'weekly' });
+    }
+    for (const b of blogs) {
+      if (b.slug) {
+        urls.set(`/blogs/${b.slug}`, {
+          priority: '0.7',
+          changefreq: 'monthly',
+          lastmod: formatDateOnly(b.published_at),
+        });
+      }
+    }
+    for (const n of notices) {
+      if (n.id) {
+        urls.set(`/notices/${n.id}`, {
+          priority: '0.6',
+          changefreq: 'monthly',
+          lastmod: formatDateOnly(n.date),
+        });
+      }
+    }
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/xmlns/sitemap/0.9">\n${Array.from(
+      urls.entries()
+    )
+      .map(
+        ([path, meta]) =>
+          `  <url>\n    <loc>${baseUrl}${path}</loc>${
+            meta.lastmod ? `\n    <lastmod>${meta.lastmod}</lastmod>` : ''
+          }\n    <changefreq>${meta.changefreq}</changefreq>\n    <priority>${meta.priority}</priority>\n  </url>`
+      )
+      .join('\n')}\n</urlset>\n`;
+
+    res.json({ sitemapXml: xml, totalUrls: urls.size });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // JSON 404 for any unmatched /api routes
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'API endpoint not found' });
+});
+
+// Dynamic Technical SEO Files (robots.txt, sitemap.xml, llms.txt)
+app.get('/robots.txt', async (_req, res) => {
+  try {
+    const db = await getPool();
+    const [[row]] = await db.query('SELECT robots_txt FROM seo_settings WHERE id = 1');
+    res.type('text/plain; charset=utf-8').send(row?.robots_txt || 'User-agent: *\nAllow: /\n');
+  } catch {
+    res.type('text/plain; charset=utf-8').send('User-agent: *\nAllow: /\n');
+  }
+});
+
+app.get('/sitemap.xml', async (_req, res) => {
+  try {
+    const db = await getPool();
+    const [[row]] = await db.query('SELECT sitemap_xml FROM seo_settings WHERE id = 1');
+    res
+      .type('application/xml; charset=utf-8')
+      .send(row?.sitemap_xml || '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/xmlns/sitemap/0.9"></urlset>');
+  } catch {
+    res
+      .type('application/xml; charset=utf-8')
+      .send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/xmlns/sitemap/0.9"></urlset>');
+  }
+});
+
+app.get('/llms.txt', async (_req, res) => {
+  try {
+    const db = await getPool();
+    const [[row]] = await db.query('SELECT llms_txt FROM seo_settings WHERE id = 1');
+    res.type('text/plain; charset=utf-8').send(row?.llms_txt || '');
+  } catch {
+    res.type('text/plain; charset=utf-8').send('');
+  }
 });
 
 // Serve built React frontend & SPA fallback in production (Hostinger Node.js / VPS)

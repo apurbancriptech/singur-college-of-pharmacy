@@ -47,6 +47,17 @@ export function DataProvider({ children }) {
   const [facilityCategories, setFacilityCategories] = useState(defaultFacilityCats);
   const [studentLife, setStudentLife] = useState(fallbackStudentLife);
   const [alumni, setAlumni] = useState(fallbackAlumni);
+  const [seo, setSeo] = useState({
+    pages: [],
+    schemas: [],
+    settings: {
+      gaId: '',
+      gtmId: '',
+      metaPixelId: '',
+      customHeadCode: '',
+      customBodyCode: '',
+    },
+  });
   const [dbConnected, setDbConnected] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -69,6 +80,7 @@ export function DataProvider({ children }) {
       if (Array.isArray(data.facilityCategories)) setFacilityCategories(data.facilityCategories);
       if (Array.isArray(data.studentLife)) setStudentLife(data.studentLife);
       if (Array.isArray(data.alumni)) setAlumni(data.alumni);
+      if (data.seo && typeof data.seo === 'object') setSeo(data.seo);
       setDbConnected(true);
     } catch {
       // Fallback to local static data when backend/MySQL is offline
@@ -80,6 +92,22 @@ export function DataProvider({ children }) {
 
   useEffect(() => {
     refreshData();
+
+    const handleStorage = (e) => {
+      if (e.key === 'sips_data_updated') {
+        refreshData();
+      }
+    };
+    const handleFocus = () => {
+      refreshData();
+    };
+
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [refreshData]);
 
   return (
@@ -99,6 +127,7 @@ export function DataProvider({ children }) {
         facilityCategories,
         studentLife,
         alumni,
+        seo,
         dbConnected,
         loading,
         refreshData,
@@ -127,6 +156,7 @@ export function useSiteData() {
       facilityCategories: defaultFacilityCats,
       studentLife: fallbackStudentLife,
       alumni: fallbackAlumni,
+      seo: { pages: [], schemas: [], settings: {} },
       dbConnected: false,
       loading: false,
       refreshData: async () => {},

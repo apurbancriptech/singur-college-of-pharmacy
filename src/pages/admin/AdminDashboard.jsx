@@ -21,6 +21,7 @@ import {
   Building2,
   Sparkles,
   UserCheck,
+  Globe,
 } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import { useAuth } from '../../context/AuthContext';
@@ -28,6 +29,8 @@ import { useSiteData } from '../../context/DataContext';
 import { useToast } from '../../components/common/ToastContext';
 import ContentManager from '../../components/admin/ContentManager';
 import SubmissionsManager from '../../components/admin/SubmissionsManager';
+import DashboardOverview from '../../components/admin/DashboardOverview';
+import SEOManager from '../../components/admin/SEOManager';
 
 const navItems = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -44,6 +47,7 @@ const navItems = [
   { id: 'alumni', label: 'Alumni Connect', icon: UserCheck },
   { id: 'admissions', label: 'Admissions', icon: GraduationCap },
   { id: 'contacts', label: 'Contact Enquiries', icon: MessageSquare },
+  { id: 'seo', label: 'SEO Manager', icon: Globe },
 ];
 
 export default function AdminDashboard() {
@@ -105,7 +109,7 @@ export default function AdminDashboard() {
     setSyncing(true);
     await Promise.all([refreshData(), loadSubmissions()]);
     setSyncing(false);
-    addToast('Synced all data with MySQL database', 'success');
+    addToast('Synced all data with Database', 'success');
   };
 
   const handleLogout = () => {
@@ -177,37 +181,6 @@ export default function AdminDashboard() {
     ...events.map((e) => ({ ...e, type: 'event' })),
   ];
 
-  const statsCards = [
-    { label: 'Notices', count: notices.length, tab: 'notices', color: 'bg-navy text-white' },
-    {
-      label: 'News & Events',
-      count: combinedNewsEvents.length,
-      tab: 'news-events',
-      color: 'bg-emerald text-white',
-    },
-    { label: 'Blogs', count: blogs.length, tab: 'blogs', color: 'bg-white text-navy border border-line' },
-    { label: 'Faculty Members', count: faculty.length, tab: 'faculty', color: 'bg-white text-navy border border-line' },
-    { label: 'Photo Gallery', count: photos.length, tab: 'photos', color: 'bg-white text-navy border border-line' },
-    { label: 'Video Gallery', count: videos.length, tab: 'videos', color: 'bg-white text-navy border border-line' },
-    { label: 'Download Centre', count: downloads.length, tab: 'downloads', color: 'bg-white text-navy border border-line' },
-    { label: 'Mandatory Disclosure', count: disclosures.length, tab: 'disclosures', color: 'bg-white text-navy border border-line' },
-    { label: 'Facilities', count: facilities.length, tab: 'facilities', color: 'bg-white text-navy border border-line' },
-    { label: 'Student Life', count: studentLife.length, tab: 'student-life', color: 'bg-white text-navy border border-line' },
-    { label: 'Alumni Connect', count: adminAlumni.length || publicAlumni.length, tab: 'alumni', color: 'bg-white text-navy border border-line' },
-    {
-      label: 'Admission Applications',
-      count: admissions.length,
-      tab: 'admissions',
-      color: 'bg-gold-50 text-navy border border-gold/40',
-    },
-    {
-      label: 'Contact Enquiries',
-      count: contacts.length,
-      tab: 'contacts',
-      color: 'bg-emerald-50 text-navy border border-emerald/30',
-    },
-  ];
-
   return (
     <>
       <SEO title="Admin Panel" path="/admin" />
@@ -223,9 +196,8 @@ export default function AdminDashboard() {
 
         {/* Fixed Sidebar */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 h-screen shrink-0 bg-navy-dark text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`fixed inset-y-0 left-0 z-50 w-64 h-screen shrink-0 bg-navy-dark text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -236,7 +208,7 @@ export default function AdminDashboard() {
               />
               <div>
                 <span className="block font-heading font-bold text-sm text-white">SIPS Admin</span>
-                <span className="block text-[11px] text-gold-light">MySQL CMS</span>
+                <span className="block text-[11px] text-gold-light">Administrator CMS</span>
               </div>
             </div>
             <button
@@ -260,11 +232,10 @@ export default function AdminDashboard() {
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                    active
-                      ? 'bg-emerald text-white shadow-sm'
-                      : 'text-navy-100 hover:bg-white/10 hover:text-white'
-                  }`}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${active
+                    ? 'bg-emerald text-white shadow-sm'
+                    : 'text-navy-100 hover:bg-white/10 hover:text-white'
+                    }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
@@ -312,20 +283,19 @@ export default function AdminDashboard() {
 
             <div className="flex items-center gap-3">
               <span
-                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                  dbConnected
-                    ? 'bg-emerald-50 text-emerald border-emerald/30'
-                    : 'bg-red-50 text-red-700 border-red-200'
-                }`}
+                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${dbConnected
+                  ? 'bg-emerald-50 text-emerald border-emerald/30'
+                  : 'bg-red-50 text-red-700 border-red-200'
+                  }`}
               >
                 <Database className="w-3.5 h-3.5" />
-                {dbConnected ? 'MySQL Connected' : 'API Offline'}
+                {dbConnected ? 'Database Connected' : 'API Offline'}
               </span>
 
               <button
                 type="button"
                 onClick={handleManualSync}
-                title="Refresh data from MySQL"
+                title="Refresh data from Database"
                 className="p-2 rounded-lg border border-line text-navy hover:bg-surface transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
@@ -341,38 +311,27 @@ export default function AdminDashboard() {
           {/* Scrollable Workspace */}
           <main className="p-4 sm:p-8 flex-1 overflow-y-auto">
             {activeTab === 'overview' && (
-              <div className="space-y-8">
-                <div className="rounded-2xl bg-navy text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-gold">
-                      Real-Time Website Sync
-                    </span>
-                    <h2 className="text-2xl font-bold mt-1">
-                      Welcome back, {user?.name || 'Administrator'}
-                    </h2>
-                    <p className="text-sm text-navy-100 mt-1 max-w-2xl">
-                      Any changes published to Notices, News &amp; Events, Blogs, Faculty, Photo Gallery, or Video Gallery are stored in MySQL and automatically reflected across the entire public website.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {statsCards.map((st) => (
-                    <button
-                      key={st.label}
-                      type="button"
-                      onClick={() => setActiveTab(st.tab)}
-                      className={`text-left rounded-2xl p-6 shadow-sm hover:shadow-card transition-all ${st.color}`}
-                    >
-                      <span className="text-xs font-semibold opacity-80">{st.label}</span>
-                      <div className="text-3xl font-extrabold font-heading mt-2">{st.count}</div>
-                      <span className="inline-block text-[11px] font-bold mt-3 underline">
-                        Manage &rarr;
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <DashboardOverview
+                user={user}
+                dbConnected={dbConnected}
+                syncing={syncing}
+                onSync={handleManualSync}
+                onNavigateTab={setActiveTab}
+                notices={notices}
+                news={news}
+                events={events}
+                blogs={blogs}
+                faculty={faculty}
+                photos={photos}
+                videos={videos}
+                downloads={downloads}
+                disclosures={disclosures}
+                facilities={facilities}
+                studentLife={studentLife}
+                alumni={adminAlumni.length > 0 ? adminAlumni : publicAlumni}
+                admissions={admissions}
+                contacts={contacts}
+              />
             )}
 
             {activeTab === 'notices' && (
@@ -493,6 +452,8 @@ export default function AdminDashboard() {
                 onRefresh={loadSubmissions}
               />
             )}
+
+            {activeTab === 'seo' && <SEOManager />}
           </main>
         </div>
       </div>

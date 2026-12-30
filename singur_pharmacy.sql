@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 24, 2026 at 10:28 AM
+-- Generation Time: Dec 30, 2026 at 01:16 PM
 -- Server version: 9.1.0
 -- PHP Version: 8.3.14
 
@@ -81,8 +81,16 @@ CREATE TABLE IF NOT EXISTS `admissions` (
   `remarks` text COLLATE utf8mb4_unicode_ci,
   `status` enum('Pending','Reviewed','Approved','Rejected') COLLATE utf8mb4_unicode_ci DEFAULT 'Pending',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `declaration_accepted` tinyint(1) DEFAULT '1',
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `admissions`
+--
+
+INSERT INTO `admissions` (`id`, `full_name`, `dob`, `gender`, `category`, `father_name`, `mother_name`, `email`, `phone`, `guardian_phone`, `pin_code`, `address`, `city`, `state`, `program`, `admission_mode`, `tenth_percentage`, `board`, `stream`, `percentage`, `passing_year`, `entrance_rank`, `hostel_required`, `transport_required`, `remarks`, `status`, `created_at`, `declaration_accepted`) VALUES
+(1, 'apurba khanra', '2026-12-30', 'Male', 'General', 'sadvrbv', '', 'apurbakhanra09@gmail.com', '+918240200599', '', '712234', 'Vill- nawpara, post- kanaipur, Konnagar', 'HOOGHLY', 'West Bengal', 'D.Pharm', 'GPAT / PG Admission', '96', 'CBSE', 'PCB', '96', '2000', '', 'No', 'No', '', 'Pending', '2026-12-30 08:15:52', 1);
 
 -- --------------------------------------------------------
 
@@ -171,7 +179,14 @@ CREATE TABLE IF NOT EXISTS `contacts` (
   `status` enum('New','In Progress','Resolved') COLLATE utf8mb4_unicode_ci DEFAULT 'New',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `contacts`
+--
+
+INSERT INTO `contacts` (`id`, `name`, `email`, `phone`, `course`, `message`, `status`, `created_at`) VALUES
+(1, 'apurba khanra', 'apurbakhanra09@gmail.com', '08240200599', 'D.Pharm', 'Demo', 'New', '2026-12-30 08:14:32');
 
 -- --------------------------------------------------------
 
@@ -349,7 +364,7 @@ CREATE TABLE IF NOT EXISTS `mandatory_disclosures` (
 INSERT INTO `mandatory_disclosures` (`id`, `title`, `category`, `session_label`, `status_text`, `document_url`, `description`, `created_at`) VALUES
 ('md-1', 'Pharmacy Council of India (PCI) Approval Letter', 'Regulatory', '2026–27 (Document Slot)', 'Upload Official PDF', '/uploads/sample-pdf-1798031425317.pdf', '', '2026-12-23 13:10:01'),
 ('md-2', 'Affiliating University Affiliation & Continuation Order', 'Affiliation', '2026–27 (Document Slot)', 'Upload Official PDF', '', '', '2026-12-23 13:10:01'),
-('md-3', 'Approved Intake & Course-wise Seat Matrix', 'Admissions', '2026–27 (Sample)', 'D.Pharm (60), B.Pharm (100), M.Pharm (15)', '', '', '2026-12-23 13:10:01'),
+('md-3', 'Approved Intake & Course-wise Seat Matrix', 'Admissions', '2026–27 (Sample)', 'Upload Official PDF', '', '', '2026-12-23 13:10:01'),
 ('md-4', 'Faculty List with Qualifications & PCI Registration', 'Faculty', '2026–27 (Sample)', 'View Faculty Directory', '', '', '2026-12-23 13:10:01'),
 ('md-5', 'Infrastructure, Land & Laboratory Compliance Report', 'Infrastructure', '2026–27 (Document Slot)', 'Upload Official PDF', '', '', '2026-12-23 13:10:01'),
 ('md-6', 'Fee Structure & Refund Policy Notification', 'Finance', '2026–27 (Sample)', 'View Fee Structure', '', '', '2026-12-23 13:10:01');
@@ -450,6 +465,121 @@ INSERT INTO `photo_gallery` (`id`, `title`, `category`, `image`, `created_at`) V
 ('pg-6', 'Students Collaborating on Research Project', 'Students', 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80', '2026-12-22 11:44:25'),
 ('pg-7', 'WHO-GMP Manufacturing Industrial Visit', 'Industrial Visits', 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80', '2026-12-22 11:44:25'),
 ('pg-8', 'Annual Sports & Athletics Meet', 'Sports', 'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1000&q=80', '2026-12-22 11:44:25');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `seo_pages`
+--
+
+DROP TABLE IF EXISTS `seo_pages`;
+CREATE TABLE IF NOT EXISTS `seo_pages` (
+  `id` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `page_path` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `page_name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `meta_title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `meta_description` text COLLATE utf8mb4_unicode_ci,
+  `meta_keywords` text COLLATE utf8mb4_unicode_ci,
+  `og_image` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `robots_directive` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT 'index, follow',
+  `canonical_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `page_path` (`page_path`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `seo_pages`
+--
+
+INSERT INTO `seo_pages` (`id`, `page_path`, `page_name`, `meta_title`, `meta_description`, `meta_keywords`, `og_image`, `robots_directive`, `canonical_url`, `updated_at`) VALUES
+('home', '/', 'Home', 'Singur Institute of Pharmaceutical Sciences | Pharmacy College in West Bengal', 'Premier pharmacy institution in Singur, Hooghly offering D.Pharm, B.Pharm, and M.Pharm with modern laboratories, research, and placement support.', 'Singur Pharmacy College, SIPS, B.Pharm West Bengal, D.Pharm Hooghly, M.Pharm', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('about', '/about', 'About Us', 'About Us | Singur Institute of Pharmaceutical Sciences', 'Learn about the academic legacy, vision, and pharmaceutical education excellence at Singur Institute of Pharmaceutical Sciences.', 'About SIPS, pharmacy college Singur, Hooghly pharmacy institute', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('vision-mission', '/vision-mission', 'Vision & Mission', 'Vision & Mission | Singur Institute of Pharmaceutical Sciences', 'Our institutional vision, mission, core values, and educational objectives in pharmaceutical sciences.', 'SIPS vision mission, pharmacy education goals', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('chairman-message', '/chairman-message', 'Chairman\'s Message', 'Chairman\'s Message | Singur Institute of Pharmaceutical Sciences', 'Message from the Chairman on institutional philosophy and commitment to healthcare education.', 'Chairman message SIPS, pharmacy leadership', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('principal-message', '/principal-message', 'Principal\'s Message', 'Principal\'s Message | Singur Institute of Pharmaceutical Sciences', 'Academic vision and welcome message from the Principal of Singur Institute of Pharmaceutical Sciences.', 'Principal message SIPS, pharmacy academics', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('courses', '/courses', 'Courses Offered', 'Pharmacy Courses (D.Pharm, B.Pharm, M.Pharm) | SIPS', 'Explore PCI-aligned Diploma, Undergraduate, and Postgraduate pharmacy programs offered at SIPS.', 'D.Pharm, B.Pharm, M.Pharm, pharmacy courses West Bengal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('course-dpharm', '/courses/d-pharm', 'D.Pharm Course', 'Diploma in Pharmacy (D.Pharm) | SIPS Singur', '2-year Diploma in Pharmacy (D.Pharm) eligibility, curriculum, intake, and career prospects at SIPS.', 'D.Pharm admission, diploma in pharmacy Singur', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('course-bpharm', '/courses/b-pharm', 'B.Pharm Course', 'Bachelor of Pharmacy (B.Pharm) | SIPS Singur', '4-year Bachelor of Pharmacy (B.Pharm) degree program, WBJEE counseling, syllabus, and career pathways.', 'B.Pharm college Hooghly, bachelor of pharmacy West Bengal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('course-mpharm', '/courses/m-pharm', 'M.Pharm Course', 'Master of Pharmacy (M.Pharm) | SIPS Singur', '2-year postgraduate M.Pharm program in specialized pharmaceutical sciences and research.', 'M.Pharm admission, master of pharmacy West Bengal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('departments', '/departments', 'Departments', 'Academic Departments | Singur Institute of Pharmaceutical Sciences', 'Specialized departments including Pharmaceutics, Pharmacology, Pharmaceutical Chemistry, Pharmacognosy, and Analysis.', 'Pharmacy departments, Pharmaceutics, Pharmacology, Pharmacognosy', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('faculty', '/faculty', 'Faculty', 'Faculty Directory | Singur Institute of Pharmaceutical Sciences', 'Meet our experienced professors, researchers, and academic mentors across pharmacy departments.', 'Pharmacy faculty, SIPS professors, qualified teachers', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('infrastructure', '/infrastructure', 'Infrastructure & Facilities', 'Campus Infrastructure & Laboratories | SIPS', 'Modern pharmaceutical laboratories, central library, smart classrooms, hostel, and campus amenities.', 'Pharmacy labs, SIPS infrastructure, campus facilities', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('research', '/research', 'Research & Development', 'Research & Development | Singur Institute of Pharmaceutical Sciences', 'Explore faculty publications, pharmaceutical research projects, patents, and scientific conferences.', 'Pharmacy research, pharmaceutical publications, SIPS R&D', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('training-internship', '/training-internship', 'Training & Internship', 'Industrial Training & Hospital Internships | SIPS', 'Practical industry exposure, hospital training, MoUs, and workshops for pharmacy students.', 'Pharmacy internship, industrial training West Bengal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('placement', '/placement', 'Placement', 'Placement Cell & Career Opportunities | SIPS', 'Dedicated placement cell supporting pharmacy graduates with career guidance and industry connections.', 'Pharmacy placement, pharmaceutical jobs, SIPS placement cell', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('admission', '/admission', 'Admission', 'Admissions 2026–27 | Apply Online | SIPS Singur', 'Apply online for D.Pharm, B.Pharm, and M.Pharm admissions. Check eligibility, process, and counseling guidelines.', 'Pharmacy admission 2026, apply online SIPS, WBJEE pharmacy', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('fee-structure', '/fee-structure', 'Fee Structure', 'Fee Structure | Singur Institute of Pharmaceutical Sciences', 'Transparent semester-wise fee structure for D.Pharm, B.Pharm, and M.Pharm programs.', 'Pharmacy college fees, B.Pharm fee structure West Bengal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('scholarship', '/scholarship', 'Scholarships', 'Scholarships & Financial Assistance | SIPS', 'Guidance on SVMCM, Oasis, Aikyashree, NSP scholarships, and WB Student Credit Card scheme.', 'Pharmacy scholarship, SVMCM, WB Student Credit Card', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('student-life', '/student-life', 'Student Life', 'Student Life & Campus Culture | SIPS Singur', 'Cultural events, sports, NSS community outreach, and student clubs at SIPS.', 'SIPS student life, campus culture, pharmacy college events', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('news-events', '/news-events', 'News & Events', 'Latest News & Upcoming Events | SIPS', 'Stay updated on seminars, conferences, workshops, and institutional announcements.', 'SIPS news, pharmacy seminars, college events', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('notices', '/notices', 'Notice Board', 'Official Notice Board & Circulars | SIPS', 'Download official academic, admission, examination, and general circulars from SIPS.', 'SIPS notices, exam circular, admission notice', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('blogs', '/blogs', 'Blogs', 'Pharmaceutical Sciences Blog & Articles | SIPS', 'Read expert articles on pharmaceutical research, career guidance, and healthcare innovations.', 'Pharmacy blog, pharmaceutical articles, SIPS insights', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('photo-gallery', '/photo-gallery', 'Photo Gallery', 'Campus Photo Gallery | SIPS Singur', 'Browse photographs of laboratories, campus events, industrial visits, and student activities.', 'SIPS photo gallery, pharmacy campus photos', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('video-gallery', '/video-gallery', 'Video Gallery', 'Campus Video Gallery | SIPS Singur', 'Watch campus tours, laboratory demonstrations, and event highlights.', 'SIPS video gallery, pharmacy campus tour', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('alumni', '/alumni', 'Alumni', 'Alumni Network & Registration | SIPS', 'Connect with SIPS alumni working across pharmaceutical companies, hospitals, and academia.', 'SIPS alumni, pharmacy alumni network', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('committees', '/committees', 'Institutional Committees', 'Statutory & Institutional Committees | SIPS', 'Anti-Ragging Committee, ICC, Grievance Redressal Cell, SC/ST Cell, and IQAC details.', 'SIPS committees, anti-ragging cell, grievance redressal', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('mandatory-disclosure', '/mandatory-disclosure', 'Mandatory Disclosure', 'Mandatory Disclosure & Regulatory Documents | SIPS', 'Access PCI approval, university affiliation, intake, and statutory compliance documents.', 'PCI approval, mandatory disclosure, affiliation documents', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('downloads', '/downloads', 'Download Centre', 'Download Centre | Forms, Prospectus & Syllabus | SIPS', 'Download admission prospectus, academic calendar, scholarship forms, and syllabus PDFs.', 'SIPS downloads, pharmacy prospectus PDF, syllabus', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('faq', '/faq', 'FAQ', 'Frequently Asked Questions | SIPS Singur', 'Find answers to common questions on pharmacy admissions, eligibility, fees, hostel, and placements.', 'Pharmacy admission FAQ, SIPS questions', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('contact', '/contact', 'Contact Us', 'Contact Us | SIPS Singur', 'Reach out to SIPS Admission Cell, view campus map, office hours, and submit an enquiry.', 'Contact SIPS, Singur pharmacy college address, helpline', '', 'index, follow', '', '2026-12-30 10:58:57'),
+('privacy-policy', '/privacy-policy', 'Privacy Policy', 'Privacy Policy | Singur Institute of Pharmaceutical Sciences', 'Privacy policy detailing how applicant and visitor data is handled on the SIPS website.', 'SIPS privacy policy', '', 'index, follow', '', '2026-12-30 10:50:05'),
+('terms-and-conditions', '/terms-and-conditions', 'Terms & Conditions', 'Terms & Conditions | Singur Institute of Pharmaceutical Sciences', 'Terms and conditions governing use of the Singur Institute of Pharmaceutical Sciences website.', 'SIPS terms and conditions', '', 'index, follow', '', '2026-12-30 10:50:05');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `seo_schemas`
+--
+
+DROP TABLE IF EXISTS `seo_schemas`;
+CREATE TABLE IF NOT EXISTS `seo_schemas` (
+  `id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `schema_type` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `scope` enum('global','page') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'global',
+  `page_path` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `json_ld` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_active` tinyint(1) DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `seo_schemas`
+--
+
+INSERT INTO `seo_schemas` (`id`, `name`, `schema_type`, `scope`, `page_path`, `json_ld`, `is_active`, `created_at`) VALUES
+('schema-org-global', 'Educational Organization (Global)', 'EducationalOrganization', 'global', '', '{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"EducationalOrganization\",\n  \"name\": \"Singur Institute of Pharmaceutical Sciences\",\n  \"alternateName\": \"SIPS\",\n  \"url\": \"https://singurpharmacy.edu.in\",\n  \"email\": \"info@singurpharmacy.edu.in\",\n  \"telephone\": \"+91 33 2630 0145\",\n  \"address\": {\n    \"@type\": \"PostalAddress\",\n    \"streetAddress\": \"NH-19, Singur\",\n    \"addressLocality\": \"Hooghly\",\n    \"addressRegion\": \"West Bengal\",\n    \"postalCode\": \"712409\",\n    \"addressCountry\": \"IN\"\n  }\n}', 1, '2026-12-30 10:50:05'),
+('schema-website-global', 'Official Website Schema (Global)', 'WebSite', 'global', '', '{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebSite\",\n  \"name\": \"Singur Institute of Pharmaceutical Sciences\",\n  \"url\": \"https://singurpharmacy.edu.in\"\n}', 1, '2026-12-30 10:50:05');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `seo_settings`
+--
+
+DROP TABLE IF EXISTS `seo_settings`;
+CREATE TABLE IF NOT EXISTS `seo_settings` (
+  `id` int NOT NULL DEFAULT '1',
+  `ga_id` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `gtm_id` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `meta_pixel_id` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT '',
+  `custom_head_code` longtext COLLATE utf8mb4_unicode_ci,
+  `custom_body_code` longtext COLLATE utf8mb4_unicode_ci,
+  `robots_txt` longtext COLLATE utf8mb4_unicode_ci,
+  `sitemap_xml` longtext COLLATE utf8mb4_unicode_ci,
+  `llms_txt` longtext COLLATE utf8mb4_unicode_ci,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `seo_settings`
+--
+
+INSERT INTO `seo_settings` (`id`, `ga_id`, `gtm_id`, `meta_pixel_id`, `custom_head_code`, `custom_body_code`, `robots_txt`, `sitemap_xml`, `llms_txt`, `updated_at`) VALUES
+(1, 'G-1234567890', 'GTM-123456', '', '', '', 'User-agent: *\nAllow: /\n\nDisallow: /admin\nDisallow: /admin/login\n\nSitemap: https://singurpharmacy.edu.in/sitemap.xml\nSitemap: https://singurpharmacy.edu.in/sitemap.xml\n', '<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/xmlns/sitemap/0.9\">\n  <url>\n    <loc>https://singurpharmacy.edu.in/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/about</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/vision-mission</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/chairman-message</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/principal-message</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/courses</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/courses/d-pharm</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/courses/b-pharm</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/courses/m-pharm</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/departments</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/faculty</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/infrastructure</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/research</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/training-internship</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/placement</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/admission</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/fee-structure</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/scholarship</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/student-life</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/news-events</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/notices</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/blogs</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/photo-gallery</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/video-gallery</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/alumni</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/committees</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/mandatory-disclosure</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/downloads</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/faq</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/contact</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/privacy-policy</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n  <url>\n    <loc>https://singurpharmacy.edu.in/terms-and-conditions</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>\n', '# Singur Institute of Pharmaceutical Sciences (SIPS)\n\n> Premier pharmacy education institution located at NH-19, Singur, Hooghly, West Bengal 712409, India.\n\n## Academic Programs\n- [Courses Offered](https://singurpharmacy.edu.in/courses): D.Pharm (2 Years), B.Pharm (4 Years), M.Pharm (2 Years)\n- [Admissions 2026-27](https://singurpharmacy.edu.in/admission): Online application, eligibility, and counseling process\n- [Fee Structure](https://singurpharmacy.edu.in/fee-structure): Semester-wise fees and financial details\n- [Scholarships](https://singurpharmacy.edu.in/scholarship): SVMCM, Oasis, Aikyashree, and WB Student Credit Card\n\n## Campus & Research\n- [Departments](https://singurpharmacy.edu.in/departments): Pharmaceutics, Pharmacology, Pharmaceutical Chemistry, Pharmacognosy, Pharmaceutical Analysis\n- [Faculty](https://singurpharmacy.edu.in/faculty): Academic team and research profiles\n- [Infrastructure](https://singurpharmacy.edu.in/infrastructure): Pharmaceutical labs, library, smart classrooms, and hostel\n- [Mandatory Disclosure](https://singurpharmacy.edu.in/mandatory-disclosure): Regulatory and affiliation documents\n- [Contact Us](https://singurpharmacy.edu.in/contact): Campus location, helpline, and enquiry form\n', '2026-12-30 11:55:05');
 
 -- --------------------------------------------------------
 

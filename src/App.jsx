@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout';
 import Loading from './components/common/Loading';
 import ProtectedRoute from './components/admin/ProtectedRoute';
+import TrackingScripts from './components/common/TrackingScripts';
 
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -44,6 +45,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 export default function App() {
   return (
     <Suspense fallback={<Loading />}>
+      <TrackingScripts />
       <Routes>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route
