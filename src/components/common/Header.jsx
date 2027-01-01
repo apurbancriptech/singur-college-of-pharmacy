@@ -28,19 +28,26 @@ export default function Header() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openMobileGroup, setOpenMobileGroup] = useState(null);
+  const [openMenu, setOpenMenu] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
     setOpenMobileGroup(null);
+    setOpenMenu(null);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
   }, [location.pathname]);
 
-  // Global Ctrl+K / Cmd+K shortcut for site search
+  // Global Ctrl+K / Cmd+K shortcut for site search & Escape to close menus
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setOpenMenu(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -142,28 +149,29 @@ export default function Header() {
             : 'bg-white border-b border-line'
         }`}
       >
-        <div className="container-custom flex items-center justify-between h-[72px] gap-2 xl:gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[72px] gap-3">
           {/* Brand Logo & Lockup */}
-          <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0 group">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <img
               src="/images/logo.png"
               alt={`${institutionInfo.name} Logo`}
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-contain bg-white shrink-0 ring-1 ring-line transition-transform duration-200 group-hover:scale-105"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-contain bg-white shrink-0 ring-1 ring-line transition-transform duration-200 group-hover:scale-105"
             />
-            <div className="min-w-0 hidden sm:block">
-              <span className="block font-heading font-extrabold text-sm xl:text-[15px] leading-tight text-navy whitespace-nowrap group-hover:text-emerald transition-colors">
+            <div className="hidden sm:block">
+              <span className="block font-heading font-extrabold text-sm leading-tight text-navy whitespace-nowrap group-hover:text-emerald transition-colors">
                 {institutionInfo.shortName} Singur
               </span>
-              <span className="block text-[10px] font-medium text-ink-muted leading-tight max-w-[155px] 2xl:max-w-[210px] truncate">
+              <span className="block text-[10px] font-medium text-ink-muted leading-tight max-w-[155px] 2xl:max-w-[195px] truncate">
                 {institutionInfo.name}
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5 min-w-0">
+          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-0.5 shrink-0">
             {mainNavigation.map((item, idx) => {
               const hasDropdown = Boolean(item.children || item.megaMenu);
+              const isOpen = openMenu === item.label;
               const isActive =
                 item.path === '/'
                   ? location.pathname === '/'
@@ -175,7 +183,8 @@ export default function Header() {
                   <NavLink
                     key={item.label}
                     to={item.path}
-                    className={`px-2 2xl:px-2.5 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-all whitespace-nowrap ${
+                    onClick={() => setOpenMenu(null)}
+                    className={`px-2 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-all whitespace-nowrap ${
                       isActive
                         ? 'text-emerald bg-emerald-50/90'
                         : 'text-ink hover:text-emerald hover:bg-emerald-50/50'
@@ -187,22 +196,39 @@ export default function Header() {
               }
 
               return (
-                <div key={item.label} className="relative group">
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => setOpenMenu(item.label)}
+                  onMouseLeave={() => setOpenMenu(null)}
+                >
                   <Link
                     to={item.path}
-                    className={`inline-flex items-center gap-0.5 2xl:gap-1 px-2 2xl:px-2.5 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-all whitespace-nowrap ${
+                    onClick={() => setOpenMenu(null)}
+                    aria-expanded={isOpen}
+                    className={`inline-flex items-center gap-0.5 px-2 py-2 rounded-lg text-[12px] 2xl:text-[13px] font-semibold transition-all whitespace-nowrap ${
                       isActive
                         ? 'text-emerald bg-emerald-50/90'
                         : 'text-ink hover:text-emerald hover:bg-emerald-50/50'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-60 group-hover:rotate-180 group-hover:opacity-100 transition-transform duration-200 shrink-0" />
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 shrink-0 ${
+                        isOpen ? 'rotate-180 opacity-100' : 'opacity-60'
+                      }`}
+                    />
                   </Link>
 
                   {/* Mega Menu or Dropdown */}
                   {item.megaMenu ? (
-                    <div className="invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-[640px] z-50">
+                    <div
+                      className={`transition-all duration-200 absolute left-1/2 -translate-x-1/2 top-full pt-2.5 w-[640px] z-50 ${
+                        isOpen
+                          ? 'visible opacity-100 translate-y-0 pointer-events-auto'
+                          : 'invisible opacity-0 translate-y-2 pointer-events-none'
+                      }`}
+                    >
                       <div className="bg-white rounded-2xl shadow-card-hover border border-line p-5 grid grid-cols-12 gap-5">
                         {item.columns.map((col) => (
                           <div key={col.heading} className="col-span-4">
@@ -214,6 +240,7 @@ export default function Header() {
                                 <li key={link.path}>
                                   <Link
                                     to={link.path}
+                                    onClick={() => setOpenMenu(null)}
                                     className="block p-2 rounded-xl hover:bg-surface transition-colors group/link"
                                   >
                                     <span className="block text-[13px] font-semibold text-navy group-hover/link:text-emerald transition-colors">
@@ -242,6 +269,7 @@ export default function Header() {
                           </div>
                           <Link
                             to="/admission"
+                            onClick={() => setOpenMenu(null)}
                             className="mt-4 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gold text-navy-dark text-xs font-bold hover:bg-gold-light transition-colors"
                           >
                             Apply Online
@@ -252,8 +280,12 @@ export default function Header() {
                     </div>
                   ) : (
                     <div
-                      className={`invisible opacity-0 translate-y-2 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute top-full pt-2.5 w-72 z-50 ${
+                      className={`transition-all duration-200 absolute top-full pt-2.5 w-72 z-50 ${
                         alignRight ? 'right-0' : 'left-0'
+                      } ${
+                        isOpen
+                          ? 'visible opacity-100 translate-y-0 pointer-events-auto'
+                          : 'invisible opacity-0 translate-y-2 pointer-events-none'
                       }`}
                     >
                       <div className="bg-white rounded-2xl shadow-card-hover border border-line p-2">
@@ -261,6 +293,7 @@ export default function Header() {
                           <Link
                             key={child.path + child.label}
                             to={child.path}
+                            onClick={() => setOpenMenu(null)}
                             className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl hover:bg-surface transition-colors group/sub"
                           >
                             <div>
